@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_parts.html" import lang_switch, video, card with context %}
+{% block body_class %}home{% endblock %}
+{% block meta %}
+<meta property="og:title" content="{{ site_title }}">
+<meta property="og:description" content="{{ tagline }}">
+{% if sessions %}<meta property="og:image" content="https://i.ytimg.com/vi/{{ sessions[0].vid }}/hqdefault.jpg">{% endif %}
+{% endblock %}
+{% block header %}
+<header class="masthead">
+  <div class="wrap">
+    <div class="masthead-tools">{{ lang_switch() }}</div>
+    <h1 class="masthead-title">{{ site_title }}</h1>
+    <div class="masthead-lower">
+      <p class="masthead-tagline" data-i18n="tagline">{{ tagline }}</p>
+      <form class="search" role="search" onsubmit="return false">
+        <label for="q" class="visually-hidden" data-i18n="search_label">Search</label>
+        <input id="q" type="search" placeholder="Search {{ video_count }} videos" data-i18n-attr="placeholder:search_ph" data-n="{{ video_count }}" autocomplete="off" spellcheck="false">
+      </form>
+    </div>
+  </div>
+  <div class="tally" aria-hidden="true"></div>
+</header>
+{% endblock %}
+
+{% block main %}
+<div class="wrap">
+  {% if muscles|length > 1 %}
+  <nav class="tabs" aria-label="Body part" data-i18n-attr="aria-label:body_part">
+    <button class="tab" data-muscle="" aria-pressed="true" data-i18n="all">All</button>
+    {%- for m in muscles %}
+    <button class="tab" data-muscle="{{ m }}" aria-pressed="false"><span data-label="{{ m }}">{{ label(m) }}</span> <span class="count">{{ muscle_count[m] }}</span></button>
+    {%- endfor %}
+  </nav>
+  {% endif %}
+
+  {% if sessions %}
+  <section class="follow" aria-labelledby="follow-h">
+    <div class="section-head">
+      <h2 id="follow-h" class="section-title" data-i18n="follow">Follow-along workouts</h2>
+      <div class="chips" role="group" aria-label="Duration" data-i18n-attr="aria-label:duration">
+        <button class="chip" data-len="" aria-pressed="true" data-i18n="any_length">Any length</button>
+        <button class="chip" data-len="0-10" aria-pressed="false" data-i18n="len_short">Up to 10 min</button>
+        <button class="chip" data-len="11-19" aria-pressed="false" data-i18n="len_mid">11–19 min</button>
+        <button class="chip" data-len="20-999" aria-pressed="false" data-i18n="len_long">20 min +</button>
+      </div>
+    </div>
+    <div class="videos" id="follow">
+      {%- for i in sessions %}{{ video(i, root, show_note=true) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if movements %}
+  <section class="filterable" aria-labelledby="mov-h">
+    <h2 id="mov-h" class="section-title" data-i18n="movements">Movements</h2>
+    <div class="grid">
+      {%- for n in movements %}{{ card(n, root) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if others %}
+  <section class="filterable" aria-labelledby="notes-h">
+    <h2 id="notes-h" class="section-title" data-i18n="{{ 'notes' if movements else 'by_muscle' }}">{{ 'Notes' if movements else 'By body part' }}</h2>
+    <div class="grid">
+      {%- for n in others %}{{ card(n, root) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <p class="empty" hidden></p>
+</div>
+{% endblock %}

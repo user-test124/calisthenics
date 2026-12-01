@@ -1,0 +1,627 @@
+#!/usr/bin/env python3
+"""Build the calisthenics site from a folder of Obsidian markdown notes.
+
+Two kinds of notes (see the templates in the vault), told apart by `type:`:
+
+  type: movement                 type: session
+  muscles: [core, abs]           video: https://youtube.com/watch?v=...
+  level: 2                       creator: Chris Heria
+  equipment: [rings]             duration: 10
+  easier: "[[Plank]]"            muscles: [core]
+  harder: "[[Dragon Flag]]"      level: 2
+                                 equipment: [none]
+
+A movement's body holds a short description, a `## Videos` list and
+`## Key points`. A session's body is free text about the workout.
+
+Notes without `type:` are shown as they are written: headings become sections,
+"Difficulty N" headings show as levels, list items with a YouTube link become
+video cards, and "Follow-along" sections feed the home page's workout list.
+
+Keeping notes off the public site: `publish: false` in a note, or a folder
+whose name starts with "_" (e.g. _private/, _archive/). The `export` command
+applies these rules before anything is pushed to the public repo.
+
+Usage:
+    python build.py                                  # reads ./content, writes ./_site
+    python build.py --content path/to/notes --serve
+    python build.py export <notes_dir> <dest_dir>    # stdlib only, used by CI
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import sys
+import unicodedata
+from pathlib import Path
+
+# --------------------------------------------------------------------------
+# Settings — change freely
+# --------------------------------------------------------------------------
+SITE_TITLE = "calisthenics"
+LANGUAGES = ["en", "fr", "it"]          # site words only; the notes stay as written
+SITE_TAGLINE = {
+    "en": "Movements, progressions and follow-along workouts worth coming back to.",
+    "fr": "Mouvements, progressions et séances à suivre, à garder sous la main.",
+    "it": "Movimenti, progressioni e allenamenti da seguire, da tenere a portata di mano.",
+}
+SITE_URL = "https://user-test124.github.io/calisthenics"
+
+# Names of muscles, equipment and folders in each language. Anything missing
+# shows under its own name ("parallettes" -> "Parallettes").
+LABELS: dict[str, dict[str, str]] = {
+    "back":       {"en": "Back",       "fr": "Dos",          "it": "Schiena"},
+    "chest":      {"en": "Chest",      "fr": "Pectoraux",    "it": "Petto"},
+    "shoulders":  {"en": "Shoulders",  "fr": "Épaules",      "it": "Spalle"},
+    "arms":       {"en": "Arms",       "fr": "Bras",         "it": "Braccia"},
+    "core":       {"en": "Core",       "fr": "Gainage",      "it": "Core"},
+    "abs":        {"en": "Abs",        "fr": "Abdos",        "it": "Addominali"},
+    "obliques":   {"en": "Obliques",   "fr": "Obliques",     "it": "Obliqui"},
+    "legs":       {"en": "Legs",       "fr": "Jambes",       "it": "Gambe"},
+    "quads":      {"en": "Quads",      "fr": "Quadriceps",   "it": "Quadricipiti"},
+    "hamstrings": {"en": "Hamstrings", "fr": "Ischios",      "it": "Femorali"},
+    "glutes":     {"en": "Glutes",     "fr": "Fessiers",     "it": "Glutei"},
+    "mobility":   {"en": "Mobility",   "fr": "Mobilité",     "it": "Mobilità"},
+    "posture":    {"en": "Posture",    "fr": "Posture",      "it": "Postura"},
+    "full-body":  {"en": "Full body",  "fr": "Corps entier", "it": "Total body"},
+    "skills":     {"en": "Skills",     "fr": "Figures",      "it": "Skill"},
+    "none":       {"en": "No equipment", "fr": "Sans matériel", "it": "Senza attrezzi"},
+    "bar":        {"en": "Bar",        "fr": "Barre",        "it": "Sbarra"},
+    "rings":      {"en": "Rings",      "fr": "Anneaux",      "it": "Anelli"},
+    "parallettes": {"en": "Parallettes", "fr": "Parallettes", "it": "Parallette"},
+    "chair":      {"en": "Chair",      "fr": "Chaise",       "it": "Sedia"},
+    "wall":       {"en": "Wall",       "fr": "Mur",          "it": "Muro"},
+    "towel":      {"en": "Towel",      "fr": "Serviette",    "it": "Asciugamano"},
+    "band":       {"en": "Band",       "fr": "Élastique",    "it": "Elastico"},
+    "_":          {"en": "General",    "fr": "Général",      "it": "Generale"},
+}
+
+IGNORED_DIRS = {"ressource", "resources", "attachments", "assets", "templates", ".obsidian"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg"}
+VIDEO_EXT = {".mp4", ".webm", ".mov"}
+
+FOLLOW_ALONG = re.compile(r"follow[\s-]*along|à suivre|routine", re.I)
+LEVEL = re.compile(r"^(?:difficulty|difficulté|difficulte|level|niveau|livello)\s*(\d+)\s*$", re.I)
+DURATION = re.compile(r"^(\d+)\s*(?:min|mins|minutes|minute|mn|')$", re.I)
+URL = re.compile(r"https?://[^\s<>\)\]]+")
+MD_LINK = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
+EMBED = re.compile(r"!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]")
+MD_EMBED = re.compile(r"!\[[^\]]*\]\((?!https?://)([^)]+)\)")
+WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]")
+FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?", re.S)
+SKIP_LINK_WORDS = {"source", "link", "lien", "video", "vidéo", ""}
+
+HERE = Path(__file__).resolve().parent
+
+
+# --------------------------------------------------------------------------
+# Export (stdlib only): what may leave the vault
+# --------------------------------------------------------------------------
+def is_private(text: str) -> bool:
+    m = FRONT.match(text)
+    return bool(m and re.search(r"^publish:\s*['\"]?(false|no|off|0)['\"]?\s*$", m.group(1), re.M | re.I))
+
+
+def hidden_path(rel: Path) -> bool:
+    return any(p.startswith(("_", ".")) for p in rel.parts[:-1]) or rel.name.startswith(".")
+
+
+def publishable(notes_dir: Path) -> tuple[list[Path], list[Path], list[Path]]:
+    """(notes to publish, media they embed, notes held back)."""
+    notes_dir = notes_dir.resolve()
+    files: dict[str, Path] = {}
+    for p in sorted(notes_dir.rglob("*")):
+        if p.is_file() and not hidden_path(p.relative_to(notes_dir)):
+            files.setdefault(p.name.lower(), p)
+    keep, held = [], []
+    for p in sorted(notes_dir.rglob("*.md")):
+        rel = p.relative_to(notes_dir)
+        text = p.read_text(encoding="utf-8", errors="replace")
+        (held if hidden_path(rel) or is_private(text) else keep).append(p)
+    media: dict[Path, None] = {}
+    for p in keep:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for name in EMBED.findall(text) + [unquote_path(n) for n in MD_EMBED.findall(text)]:
+            f = files.get(Path(name.strip()).name.lower())
+            if f and f.suffix.lower() != ".md":
+                media[f] = None
+    return keep, list(media), held
+
+
+def unquote_path(s: str) -> str:
+    from urllib.parse import unquote
+    return unquote(s.split()[0] if s.strip() else s)
+
+
+def export(notes_dir: Path, dest: Path, list_only: bool = False) -> None:
+    notes_dir = notes_dir.resolve()
+    keep, media, held = publishable(notes_dir)
+    if list_only:                         # paths of the media, for `git lfs pull --include`
+        for f in media:
+            print(os.path.relpath(f, Path.cwd()))
+        return
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    for f in keep + media:
+        target = dest / f.relative_to(notes_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, target)
+    print(f"Exported {len(keep)} notes and {len(media)} media files.", file=sys.stderr)
+    for f in held:
+        print(f"  kept private: {f.relative_to(notes_dir)}", file=sys.stderr)
+
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+def slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower() or "note"
+
+
+def fold(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in text if not unicodedata.combining(c)).lower()
+
+
+def label(key: str, lang: str | None = None) -> str:
+    key = (key or "_").lower()
+    own = key.replace("_", " ").replace("-", " ").strip()
+    own = own[:1].upper() + own[1:]
+    return (LABELS.get(key) or {}).get(lang or LANGUAGES[0]) or own
+
+
+def as_list(v) -> list[str]:
+    if v is None or v == "":
+        return []
+    if isinstance(v, (list, tuple)):
+        return [str(x).strip().lower() for x in v if str(x).strip()]
+    return [s.strip().lower() for s in str(v).split(",") if s.strip()]
+
+
+def as_int(v) -> int | None:
+    m = re.search(r"\d+", str(v or ""))
+    return int(m.group()) if m else None
+
+
+def youtube(url: str) -> tuple[str, int] | None:
+    """(video id, start second) for any YouTube-ish link, Google video results included."""
+    from urllib.parse import parse_qs, unquote, urlparse
+    try:
+        u = urlparse(url)
+    except ValueError:
+        return None
+    host = u.netloc.lower().removeprefix("www.").removeprefix("m.")
+    q = parse_qs(u.query)
+    vid = ""
+    if host == "youtu.be":
+        vid = u.path.strip("/").split("/")[0]
+    elif host.endswith("youtube.com") or host.endswith("youtube-nocookie.com"):
+        if "v" in q:
+            vid = q["v"][0]
+        else:
+            m = re.match(r"/(?:embed|shorts|live|v)/([\w-]{11})", u.path)
+            vid = m.group(1) if m else ""
+    elif host.startswith("google.") and "vid:" in url:
+        m = re.search(r"vid:([\w-]{11})", unquote(url))
+        vid = m.group(1) if m else ""
+    if not re.fullmatch(r"[\w-]{11}", vid or ""):
+        return None
+    start = 0
+    t = (q.get("t") or q.get("start") or [""])[0]
+    m = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?", t)
+    if t and m:
+        h, mi, s = (int(x) if x else 0 for x in m.groups())
+        start = h * 3600 + mi * 60 + s
+    return vid, start
+
+
+def channel(url: str) -> str:
+    from urllib.parse import parse_qs, unquote, urlparse
+    name = (parse_qs(urlparse(url).query).get("ab_channel") or [""])[0]
+    return unquote(name).replace("™", "").strip()
+
+
+def domain(url: str) -> str:
+    from urllib.parse import urlparse
+    return urlparse(url).netloc.lower().removeprefix("www.")
+
+
+# --------------------------------------------------------------------------
+# Site build (needs the packages in requirements.txt)
+# --------------------------------------------------------------------------
+def build_site(content: Path, out: Path):
+    import hashlib
+    import html
+    import json
+    from dataclasses import dataclass, field
+
+    import yaml
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from markdown_it import MarkdownIt
+
+    md = MarkdownIt("commonmark", {"typographer": True})
+    warnings: list[str] = []
+
+    @dataclass
+    class Item:
+        kind: str                 # video | link | text
+        title: str = ""
+        url: str = ""
+        vid: str = ""
+        start: int = 0
+        minutes: int | None = None
+        channel: str = ""
+        html: str = ""
+        para: bool = False        # text written as a paragraph, not a bullet
+        follow: bool = False
+        note: object = None
+
+        @property
+        def thumb(self) -> str:
+            return f"https://i.ytimg.com/vi/{self.vid}/mqdefault.jpg"
+
+        @property
+        def search(self) -> str:
+            n = self.note
+            return fold(" ".join([self.title, self.channel] + ([n.title] + n.muscles if n else [])))
+
+        @property
+        def muscles(self) -> str:
+            return " ".join(self.note.muscles) if self.note else ""
+
+    @dataclass
+    class Group:
+        title: str
+        items: list = field(default_factory=list)
+
+    @dataclass
+    class Section:
+        title: str
+        level: int | None = None
+        follow: bool = False
+        groups: list = field(default_factory=list)
+
+    @dataclass
+    class Note:
+        path: Path
+        rel: str
+        title: str
+        kind: str                         # movement | session | note
+        props: dict
+        slug: str = ""
+        sections: list = field(default_factory=list)
+        main: Item | None = None          # a session's video
+
+        @property
+        def muscles(self) -> list[str]:
+            m = as_list(self.props.get("muscles"))
+            if not m and self.kind == "note":
+                folder = self.rel.split("/")[0].lower() if "/" in self.rel else ""
+                m = [folder] if folder else []
+                if self.path.stem.lower() in LABELS and self.path.stem.lower() not in m:
+                    m.append(self.path.stem.lower())   # old notes named after a muscle: "Chest", "core"
+            return m
+
+        @property
+        def equipment(self) -> list[str]:
+            return as_list(self.props.get("equipment"))
+
+        @property
+        def level(self) -> int | None:
+            return as_int(self.props.get("level"))
+
+        @property
+        def items(self) -> list:
+            return [i for s in self.sections for g in s.groups for i in g.items]
+
+        @property
+        def videos(self) -> list:
+            return ([self.main] if self.main else []) + [i for i in self.items if i.kind == "video"]
+
+        @property
+        def levels(self) -> list[int]:
+            if self.level:
+                return [self.level]
+            return sorted({s.level for s in self.sections if s.level})
+
+        @property
+        def search(self) -> str:
+            words = [self.title] + self.muscles + [label(m) for m in self.muscles] + self.equipment
+            words += [s.title for s in self.sections] + [g.title for s in self.sections for g in s.groups]
+            words += [i.title + " " + i.channel for i in self.items]
+            return fold(" ".join(words))
+
+    # ---- files and media -------------------------------------------------
+    files: dict[str, Path] = {}
+    for p in sorted(content.rglob("*")):
+        if p.is_file() and not hidden_path(p.relative_to(content)):
+            files.setdefault(p.name.lower(), p)
+    media: dict[Path, str] = {}
+
+    def media_url(name: str):
+        p = files.get(Path(name.strip()).name.lower())
+        if not p:
+            return None
+        if p not in media:
+            digest = hashlib.sha1(str(p.relative_to(content)).encode()).hexdigest()[:8]
+            media[p] = f"media/{digest}-{slugify(p.stem)}{p.suffix.lower()}"
+        return media[p], p.suffix.lower()
+
+    def inline_html(text: str, where: Path) -> str:
+        stash: list[str] = []
+
+        def hold(m):
+            found = media_url(unquote_path(m.group(1)))
+            if not found:
+                warnings.append(f"{where.name}: can't find {m.group(1)}")
+                stash.append("")
+            else:
+                src, ext = found
+                tag = (f'<video controls preload="metadata" src="@@root@@{html.escape(src)}"></video>' if ext in VIDEO_EXT
+                       else f'<img src="@@root@@{html.escape(src)}" alt="" loading="lazy">')
+                stash.append(tag)
+            return f"@@S{len(stash) - 1}@@"
+
+        text = EMBED.sub(hold, text)
+        text = MD_EMBED.sub(hold, text)
+        def link(m):
+            shown = html.escape((m.group(2) or m.group(1)).strip())
+            stash.append(f'<a href="@@note:{html.escape(m.group(1).strip())}@@">{shown}</a>')
+            return f"@@S{len(stash) - 1}@@"
+
+        text = WIKILINK.sub(link, text)
+        out = md.renderInline(text)
+        return re.sub(r"@@S(\d+)@@", lambda m: stash[int(m.group(1))], out)
+
+    def parse_item(raw: str, where: Path, follow: bool, para: bool = False) -> Item | None:
+        text = raw.strip()
+        if not re.sub(r"[\s\-–—•*​]+", "", text):
+            return None
+        bare = MD_LINK.sub(lambda m: "" if m.group(1).strip().lower() in SKIP_LINK_WORDS else m.group(1), text)
+        urls = [u for _, u in MD_LINK.findall(text)] + URL.findall(bare)
+        bare = URL.sub("", bare)
+        if not urls or EMBED.search(text) or (para and len(bare.split()) > 12):
+            return Item(kind="text", html=inline_html(text, where), para=para, follow=follow)
+        url = urls[0].rstrip(".,;")
+        parts = [p.strip(" :–—-*_") for p in re.split(r"\s+[-–—]\s+|\s*:\s*$|^\s*[-–—]\s*|\s+[-–—]\s*$", bare)]
+        minutes, keep = None, []
+        for p in filter(None, parts):
+            m = DURATION.match(p)
+            if m and minutes is None:
+                minutes = int(m.group(1))
+            else:
+                keep.append(p)
+        title = " · ".join(keep)
+        yt = youtube(url)
+        if yt:
+            return Item(kind="video", title=title, url=url, vid=yt[0], start=yt[1], minutes=minutes,
+                        channel=channel(url), follow=follow)
+        return Item(kind="link", title=title or domain(url), url=url, minutes=minutes, channel=domain(url), follow=follow)
+
+    def read_note(path: Path) -> Note:
+        rel = path.relative_to(content).as_posix()
+        text = path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+        props: dict = {}
+        m = FRONT.match(text)
+        if m:
+            try:
+                props = yaml.safe_load(m.group(1)) or {}
+            except yaml.YAMLError as e:
+                warnings.append(f"{rel}: properties can't be read ({e.__class__.__name__})")
+            props = props if isinstance(props, dict) else {}
+            text = text[m.end():]
+        props = {str(k).lower(): v for k, v in props.items()}
+        kind = str(props.get("type") or "").strip().lower()
+        kind = kind if kind in {"movement", "session"} else "note"
+
+        title = str(props.get("title") or path.stem)
+        lines = text.split("\n")
+        first = next((i for i, l in enumerate(lines) if l.strip()), None)
+        if first is not None and re.match(r"^#\s+\S", lines[first]):
+            title = lines[first][2:].strip()
+            lines = lines[first + 1:]
+
+        note = Note(path=path, rel=rel, title=title, kind=kind, props=props)
+        section = Section(title="")
+        group = Group(title="")
+        section.groups.append(group)
+        note.sections.append(section)
+        paragraph: list[str] = []
+
+        def flush():
+            if paragraph:
+                item = parse_item(" ".join(paragraph), path, section.follow, para=True)
+                if item:
+                    group.items.append(item)
+                paragraph.clear()
+
+        for line in lines:
+            s = line.strip()
+            h = re.match(r"^(#{1,6})\s+(.*)$", s)
+            bold = re.fullmatch(r"\*\*([^*]+)\*\*:?|__([^_]+)__:?", s)
+            li = re.match(r"^(?:[-*+]|\d+[.)])(?:\s+(.*))?$", s)
+            if h:
+                flush()
+                name = h.group(2).strip().strip("#").strip()
+                lvl = LEVEL.match(name)
+                section = Section(title=name, level=int(lvl.group(1)) if lvl else None,
+                                  follow=kind == "note" and bool(FOLLOW_ALONG.search(name)))
+                group = Group(title="")
+                section.groups.append(group)
+                note.sections.append(section)
+            elif bold:
+                flush()
+                group = Group(title=(bold.group(1) or bold.group(2)).strip())
+                section.groups.append(group)
+            elif li:
+                flush()
+                item = parse_item(li.group(1) or "", path, section.follow)
+                if item:
+                    group.items.append(item)
+            elif not s or s == "---":
+                flush()
+            elif URL.fullmatch(s) or EMBED.fullmatch(s):
+                flush()
+                item = parse_item(s, path, section.follow)
+                if item:
+                    group.items.append(item)
+            else:
+                paragraph.append(s)
+        flush()
+
+        if kind == "session":
+            url = str(props.get("video") or "")
+            yt = youtube(url)
+            if not yt:   # no `video:` property: use the first video in the text
+                first_vid = next((i for i in note.items if i.kind == "video"), None)
+                if first_vid:
+                    url, yt = first_vid.url, (first_vid.vid, first_vid.start)
+                    for s in note.sections:
+                        for g in s.groups:
+                            if first_vid in g.items:
+                                g.items.remove(first_vid)
+            if yt:
+                note.main = Item(kind="video", title=title, url=url, vid=yt[0], start=yt[1],
+                                 minutes=as_int(props.get("duration")),
+                                 channel=str(props.get("creator") or channel(url) or ""), follow=True)
+            else:
+                warnings.append(f"{rel}: session without a YouTube video")
+
+        for s in note.sections:
+            s.groups = [g for g in s.groups if g.items]
+        note.sections = [s for s in note.sections if s.groups]
+        for i in note.items + ([note.main] if note.main else []):
+            i.note = note
+        return note
+
+    # ---- read everything ---------------------------------------------------
+    notes: list[Note] = []
+    held = 0
+    for p in sorted(content.rglob("*.md")):
+        rel = p.relative_to(content)
+        if hidden_path(rel) or any(part.lower() in IGNORED_DIRS for part in rel.parts[:-1]):
+            continue
+        if is_private(p.read_text(encoding="utf-8", errors="replace")):
+            held += 1
+            continue
+        notes.append(read_note(p))
+    used: set[str] = set()
+    for n in notes:
+        base = slugify(n.title)
+        slug, k = base, 2
+        while slug in used:
+            slug, k = f"{base}-{k}", k + 1
+        used.add(slug)
+        n.slug = slug
+    by_title = {fold(n.path.stem): n for n in notes} | {fold(n.title): n for n in notes}
+
+    def find(ref) -> Note | None:
+        m = WIKILINK.search(str(ref or ""))
+        name = m.group(1) if m else str(ref or "").strip()
+        n = by_title.get(fold(name)) if name else None
+        if name and not n:
+            warnings.append(f"link to a missing (or private) note: [[{name}]]")
+        return n
+
+    for n in notes:
+        n.easier = [x for x in (find(r) for r in (n.props.get("easier") if isinstance(n.props.get("easier"), list)
+                                                 else [n.props.get("easier")])) if x]
+        n.harder = [x for x in (find(r) for r in (n.props.get("harder") if isinstance(n.props.get("harder"), list)
+                                                 else [n.props.get("harder")])) if x]
+
+    # ---- write -------------------------------------------------------------
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "notes").mkdir(parents=True)
+    shutil.copytree(HERE / "static", out / "static")
+    env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
+                      trim_blocks=True, lstrip_blocks=True)
+    asset_version = hashlib.sha1(b"".join(p.read_bytes() for p in sorted((HERE / "static").iterdir()))).hexdigest()[:8]
+
+    def resolve(s: str, root: str) -> str:
+        def rep(m):
+            name = html.unescape(m.group(1))
+            n = by_title.get(fold(name))
+            if not n:
+                warnings.append(f"link to a missing (or private) note: [[{name}]]")
+                return "#"
+            return f"{root}notes/{n.slug}.html"
+        return re.sub(r"@@note:(.*?)@@", rep, s).replace("@@root@@", root)
+
+    env.filters["resolve"] = resolve
+
+    movements = sorted([n for n in notes if n.kind == "movement"], key=lambda n: (n.level or 9, fold(n.title)))
+    sessions = [n.main for n in notes if n.kind == "session" and n.main]
+    sessions += [i for n in notes if n.kind == "note" for i in n.items if i.follow and i.kind == "video"]
+    sessions.sort(key=lambda i: (i.minutes is None, i.minutes or 0, fold(i.title)))
+    others = sorted([n for n in notes if n.kind == "note" and n.sections], key=lambda n: (-len(n.videos), fold(n.title)))
+
+    muscle_count: dict[str, int] = {}
+    for n in notes:
+        for m in n.muscles:
+            muscle_count[m] = muscle_count.get(m, 0) + 1
+    muscles = sorted(muscle_count, key=lambda m: (-muscle_count[m], m))
+    keys = set(muscles) | {e for n in notes for e in n.equipment} | {"_"}
+    labels = {k: {l: label(k, l) for l in LANGUAGES} for k in keys}
+
+    common = dict(site_title=SITE_TITLE, tagline=SITE_TAGLINE[LANGUAGES[0]], languages=LANGUAGES,
+                  lang=LANGUAGES[0], site_url=SITE_URL, asset_version=asset_version, label=label,
+                  page_i18n=json.dumps({"languages": LANGUAGES, "tagline": SITE_TAGLINE, "labels": labels},
+                                       ensure_ascii=False).replace("</", "<\\/"))
+
+    (out / "index.html").write_text(env.get_template("index.html").render(
+        **common, root="", movements=movements, sessions=sessions, others=others, muscles=muscles,
+        muscle_count=muscle_count, video_count=len({i.vid for n in notes for i in n.videos})), encoding="utf-8")
+    for n in notes:
+        related = [o for o in movements if o is not n and set(o.muscles) & set(n.muscles)
+                   and o not in n.easier + n.harder][:4]
+        (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
+            **common, root="../", note=n, related=related), encoding="utf-8")
+    (out / "404.html").write_text(env.get_template("404.html").render(
+        **common, root=SITE_URL.rstrip("/") + "/"), encoding="utf-8")
+    (out / "media").mkdir(exist_ok=True)
+    for src, dst in media.items():
+        shutil.copy2(src, out / dst)
+    (out / ".nojekyll").write_text("")
+
+    print(f"Built {len(movements)} movements, {len(sessions)} sessions, {len(others)} other notes, "
+          f"{len(media)} media files -> {out}")
+    if held:
+        print(f"  {held} notes marked publish: false were left out")
+    for n in notes:
+        if not n.sections and not n.main:
+            print(f"  empty, still listed: {n.rel}")
+    for w in dict.fromkeys(warnings):
+        print(f"  warning: {w}")
+
+
+def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "export":
+        args = [a for a in sys.argv[2:] if a != "--list-media"]
+        if len(args) < 1:
+            sys.exit("usage: build.py export <notes_dir> <dest_dir> | build.py export <notes_dir> --list-media")
+        export(Path(args[0]), Path(args[1]) if len(args) > 1 else Path("."), list_only="--list-media" in sys.argv)
+        return
+
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--content", type=Path, default=HERE / "content")
+    ap.add_argument("--out", type=Path, default=HERE / "_site")
+    ap.add_argument("--serve", action="store_true", help="preview on http://localhost:8000")
+    a = ap.parse_args()
+    if not a.content.is_dir():
+        sys.exit(f"No notes folder at {a.content}")
+    build_site(a.content.resolve(), a.out)
+    if a.serve:
+        import functools
+        import http.server
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(a.out))
+        print("Serving on http://localhost:8000 (Ctrl+C to stop)")
+        http.server.ThreadingHTTPServer(("", 8000), handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

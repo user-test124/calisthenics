@@ -1,0 +1,163 @@
+/* Site words in three languages, filters on the home page, videos that play in place. */
+(function () {
+  "use strict";
+  var STRINGS = {
+    en: {
+      movements: "Movements", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
+      skip: "Skip to content", footer: "Notes from the bar, the rings and the floor.", language: "Language",
+      search_label: "Search notes and videos", search_ph: "Search {n} videos", categories: "Categories", all: "All",
+      by_muscle: "By body part", follow: "Follow-along workouts", duration: "Duration",
+      any_length: "Any length", len_short: "Up to 10 min", len_mid: "11–19 min", len_long: "20 min +",
+      videos: "{n} videos", videos_one: "1 video", level: "Level {n}", play: "Play: {x}", more: "More in {x}",
+      empty: "Nothing matches “{q}”. Try a move, like “squat”, or a channel.",
+      nothing_yet: "Nothing written here yet.",
+      nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
+    },
+    fr: {
+      movements: "Mouvements", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
+      skip: "Aller au contenu", footer: "Notes de barre, d’anneaux et de sol.", language: "Langue",
+      search_label: "Chercher dans les notes et les vidéos", search_ph: "Chercher parmi {n} vidéos", categories: "Catégories", all: "Tout",
+      by_muscle: "Par partie du corps", follow: "Séances à suivre", duration: "Durée",
+      any_length: "Toutes durées", len_short: "Jusqu’à 10 min", len_mid: "11–19 min", len_long: "20 min et +",
+      videos: "{n} vidéos", videos_one: "1 vidéo", level: "Niveau {n}", play: "Lire : {x}", more: "Aussi dans {x}",
+      empty: "Rien ne correspond à « {q} ». Essayez un mouvement, comme « squat », ou une chaîne.",
+      nothing_yet: "Rien d’écrit ici pour l’instant.",
+      nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
+    },
+    it: {
+      movements: "Movimenti", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
+      skip: "Vai al contenuto", footer: "Appunti di sbarra, anelli e pavimento.", language: "Lingua",
+      search_label: "Cerca tra note e video", search_ph: "Cerca tra {n} video", categories: "Categorie", all: "Tutto",
+      by_muscle: "Per parte del corpo", follow: "Allenamenti da seguire", duration: "Durata",
+      any_length: "Qualsiasi durata", len_short: "Fino a 10 min", len_mid: "11–19 min", len_long: "20 min e oltre",
+      videos: "{n} video", videos_one: "1 video", level: "Livello {n}", play: "Riproduci: {x}", more: "Altro in {x}",
+      empty: "Niente corrisponde a «{q}». Prova un movimento, come «squat», o un canale.",
+      nothing_yet: "Ancora niente qui.",
+      nf_title: "Questa pagina non è nel quaderno", nf_text: "Forse la nota è stata rinominata.", nf_link: "Vedi tutte le note"
+    }
+  };
+
+  var page = {};
+  try { page = JSON.parse(document.getElementById("page-i18n").textContent); } catch (e) {}
+  var langs = page.languages || ["en"];
+  var root = document.documentElement;
+  var lang = root.lang || langs[0];
+
+  function t(key, el) {
+    var s = (STRINGS[lang] || STRINGS.en);
+    var n = el && el.getAttribute("data-n");
+    if (key === "videos" && n === "1") key = "videos_one";
+    var str = s[key] || STRINGS.en[key] || "";
+    var x = el && el.getAttribute("data-x");
+    var lx = el && el.getAttribute("data-label-x");
+    if (lx && page.labels && page.labels[lx]) x = page.labels[lx][lang] || x;
+    return str.replace("{n}", n || "").replace("{x}", x || "");
+  }
+
+  function apply() {
+    root.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key === "tagline" && page.tagline) { el.textContent = page.tagline[lang] || el.textContent; return; }
+      var s = t(key, el);
+      if (s) el.textContent = s;
+    });
+    document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
+      var spec = el.getAttribute("data-i18n-attr").split(":");
+      var s = t(spec[1], el);
+      if (s) el.setAttribute(spec[0], s);
+    });
+    document.querySelectorAll("[data-label]").forEach(function (el) {
+      var names = page.labels && page.labels[el.getAttribute("data-label")];
+      if (names && names[lang]) el.textContent = names[lang];
+    });
+    document.querySelectorAll(".lang-switch button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+    root.classList.remove("i18n-pending");
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".lang-switch button");
+    if (!b) return;
+    lang = b.getAttribute("data-lang");
+    try { localStorage.setItem("lang", lang); } catch (err) {}
+    apply();
+    filter();
+  });
+
+  /* ---------- Videos play in place (no YouTube cookies until you press play) ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".video-play");
+    if (!b) return;
+    var fig = b.closest(".video");
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + fig.getAttribute("data-vid") +
+      "?autoplay=1&rel=0&start=" + (fig.getAttribute("data-start") || 0);
+    f.title = b.getAttribute("aria-label") || "YouTube";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+  });
+
+  /* ---------- Home page filters ---------- */
+  var q = document.getElementById("q");
+  var muscle = "", len = "";
+  var fold = function (s) { return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+
+  function filter() {
+    if (!q) return;
+    var words = fold(q.value.trim()).split(/\s+/).filter(Boolean);
+    var ok = function (el) {
+      var hay = el.getAttribute("data-search") || "";
+      var mus = " " + (el.getAttribute("data-muscles") || "") + " ";
+      return (!muscle || mus.indexOf(" " + muscle + " ") > -1) &&
+        words.every(function (w) { return hay.indexOf(w) > -1; });
+    };
+    var total = 0;
+    document.querySelectorAll(".filterable").forEach(function (sec) {
+      var n = 0;
+      sec.querySelectorAll(".card").forEach(function (c) { var y = ok(c); c.hidden = !y; if (y) n++; });
+      sec.hidden = n === 0; total += n;
+    });
+    var range = len ? len.split("-").map(Number) : null;
+    var follow = document.querySelector(".follow");
+    if (follow) {
+      var n = 0;
+      follow.querySelectorAll(".video").forEach(function (v) {
+        var m = Number(v.getAttribute("data-min") || -1);
+        var y = ok(v) && (!range || (m >= range[0] && m <= range[1]));
+        v.hidden = !y; if (y) n++;
+      });
+      follow.hidden = n === 0 && !range; total += n;
+    }
+    var empty = document.querySelector(".empty");
+    if (empty) {
+      empty.hidden = total > 0;
+      empty.textContent = (STRINGS[lang] || STRINGS.en).empty.replace("{q}", q.value.trim());
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var tab = e.target.closest(".tab"), chip = e.target.closest(".chip[data-len]");
+    if (tab) {
+      muscle = tab.getAttribute("data-muscle");
+      document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-pressed", String(x === tab)); });
+      filter();
+    }
+    if (chip) {
+      len = chip.getAttribute("data-len");
+      document.querySelectorAll(".chip[data-len]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === chip)); });
+      filter();
+    }
+  });
+  if (q) q.addEventListener("input", filter);
+
+  /* hide the broken-image icon if a thumbnail can't load */
+  document.querySelectorAll(".video-play img, .card-thumbs img").forEach(function (img) {
+    var gone = function () { img.classList.add("gone"); };
+    if (img.complete && !img.naturalWidth) gone(); else img.addEventListener("error", gone);
+  });
+
+  apply();
+})();

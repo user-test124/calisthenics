@@ -1,0 +1,63 @@
+{% macro lang_switch() -%}
+  {% if languages|length > 1 %}
+  <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">
+    {%- for l in languages %}<button type="button" data-lang="{{ l }}" aria-pressed="{{ 'true' if l == lang else 'false' }}" lang="{{ l }}">{{ l|upper }}</button>{% endfor %}
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro pips(level, max=3) -%}
+<span class="pips" title="Level {{ level }}" data-i18n-attr="title:level" data-n="{{ level }}">{% for k in range(1, max + 1) %}<i class="pip{% if k <= level %} on l{{ [level, 3]|min }}{% endif %}"></i>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro tags(keys, cls="tag") -%}
+{% for k in keys %}<span class="{{ cls }}" data-label="{{ k }}">{{ label(k) }}</span>{% endfor %}
+{%- endmacro %}
+
+{% macro video(i, root, show_note=false, big=false) -%}
+<figure class="video{% if big %} video-big{% endif %}" data-vid="{{ i.vid }}" data-start="{{ i.start }}" data-search="{{ i.search }}" data-muscles="{{ i.muscles }}"{% if i.minutes %} data-min="{{ i.minutes }}"{% endif %}>
+  <button type="button" class="video-play" aria-label="Play {{ i.title or i.channel or 'video' }}" data-i18n-attr="aria-label:play" data-x="{{ i.title or i.channel }}">
+    <img src="https://i.ytimg.com/vi/{{ i.vid }}/{{ 'hqdefault' if big else 'mqdefault' }}.jpg" alt="" loading="{{ 'eager' if big else 'lazy' }}" width="320" height="180">
+    <span class="play" aria-hidden="true"></span>
+    {% if i.minutes %}<span class="badge">{{ i.minutes }} min</span>{% endif %}
+  </button>
+  {% if not big %}
+  <figcaption>
+    {% if show_note and i.note and i.note.kind == "session" %}
+    <a class="video-title" href="{{ root }}notes/{{ i.note.slug }}.html">{{ i.title }}</a>
+    {% elif i.title %}<span class="video-title">{{ i.title }}</span>{% endif %}
+    <span class="video-meta">
+      {%- if i.channel %}<span>{{ i.channel }}</span>{% endif -%}
+      {%- if show_note and i.note and i.note.kind != "session" %}<a href="{{ root }}notes/{{ i.note.slug }}.html">{{ i.note.title }}</a>{% endif -%}
+      {%- if i.note and i.note.level and show_note %}{{ pips(i.note.level) }}{% endif -%}
+      <a href="{{ i.url }}" target="_blank" rel="noopener" class="ext">YouTube</a>
+    </span>
+  </figcaption>
+  {% endif %}
+</figure>
+{%- endmacro %}
+
+{% macro item(i, root) -%}
+  {% if i.kind == "video" %}{{ video(i, root) }}
+  {% elif i.kind == "link" %}
+  <a class="weblink" href="{{ i.url }}" target="_blank" rel="noopener">
+    <span class="weblink-title">{{ i.title }}</span>
+    <span class="video-meta"><span class="ext">{{ i.channel }}</span></span>
+  </a>
+  {% endif %}
+{%- endmacro %}
+
+{% macro card(n, root) -%}
+{% set vids = n.videos %}
+<a class="card" href="{{ root }}notes/{{ n.slug }}.html" data-muscles="{{ n.muscles|join(' ') }}" data-search="{{ n.search }}">
+  <span class="card-thumbs n{{ [vids|length, 1 if n.kind == 'movement' else 4]|min }}" aria-hidden="true">
+    {%- for v in vids[:(1 if n.kind == 'movement' else 4)] %}<img src="{{ v.thumb }}" alt="" loading="lazy">{% else %}<span class="card-blank">{{ n.title[:1] }}</span>{% endfor -%}
+  </span>
+  <span class="card-title">{{ n.title }}</span>
+  <span class="card-meta">
+    {%- if n.levels %}<span class="pips-row">{% for l in n.levels %}{{ pips(l) }}{% endfor %}</span>{% endif -%}
+    {%- if n.kind == "movement" %}{% if n.equipment %}<span>{% for e in n.equipment %}<span data-label="{{ e }}">{{ label(e) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {%- elif vids %}<span data-i18n="videos" data-n="{{ vids|length }}">{{ vids|length }} videos</span>{% endif -%}
+  </span>
+</a>
+{%- endmacro %}

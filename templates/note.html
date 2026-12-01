@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_parts.html" import lang_switch, item, card, video, pips, tags with context %}
+{% block title %}{{ note.title }} · {{ site_title }}{% endblock %}
+{% block description %}{{ note.title }}{% endblock %}
+{% block meta %}
+<meta property="og:title" content="{{ note.title }}">
+{% if note.videos %}<meta property="og:image" content="https://i.ytimg.com/vi/{{ note.videos[0].vid }}/hqdefault.jpg">{% endif %}
+{% endblock %}
+{% block body_class %}note-page{% endblock %}
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ root }}">{{ site_title }}</a>
+    {{ lang_switch() }}
+  </div>
+</header>
+{% endblock %}
+
+{% block main %}
+<article class="wrap note">
+  <p class="crumbs">
+    {% if note.kind == "movement" %}<a href="{{ root }}#mov-h" data-i18n="movement">Movement</a>
+    {% elif note.kind == "session" %}<a href="{{ root }}#follow-h" data-i18n="session">Follow-along workout</a>
+    {% else %}<a href="{{ root }}" data-i18n="notes">Notes</a>{% endif %}
+  </p>
+  <h1 class="note-title">{{ note.title }}</h1>
+
+  {% if note.kind != "note" %}
+  <dl class="facts">
+    {% if note.level %}<div><dt data-i18n="level_label">Level</dt><dd>{{ pips(note.level) }} <span data-i18n="level_{{ [note.level, 3]|min }}">{{ note.level }}</span></dd></div>{% endif %}
+    {% if note.main and note.main.minutes %}<div><dt data-i18n="duration">Duration</dt><dd>{{ note.main.minutes }} min</dd></div>{% endif %}
+    {% if note.main and note.main.channel %}<div><dt data-i18n="creator">With</dt><dd>{{ note.main.channel }}</dd></div>{% endif %}
+    {% if note.muscles %}<div><dt data-i18n="works">Works</dt><dd>{{ tags(note.muscles) }}</dd></div>{% endif %}
+    {% if note.equipment %}<div><dt data-i18n="equipment">Equipment</dt><dd>{{ tags(note.equipment) }}</dd></div>{% endif %}
+  </dl>
+  {% elif note.videos %}
+  <p class="note-meta" data-i18n="videos" data-n="{{ note.videos|length }}">{{ note.videos|length }} videos</p>
+  {% endif %}
+
+  {% if note.main %}
+  <div class="main-video">{{ video(note.main, root, big=true) }}
+    <p class="video-meta"><a href="{{ note.main.url }}" target="_blank" rel="noopener" class="ext" data-i18n="on_youtube">Watch on YouTube</a></p>
+  </div>
+  {% endif %}
+
+  {% if not note.sections and not note.main %}
+  <p class="empty" data-i18n="nothing_yet">Nothing written here yet.</p>
+  {% endif %}
+
+  {% for s in note.sections %}
+  <section class="block{% if not s.title %} block-intro{% endif %}">
+    {% if s.title %}
+    <h2 class="block-title">
+      {%- if s.level %}<span class="level">{{ pips(s.level) }} <span data-i18n="level" data-n="{{ s.level }}">Level {{ s.level }}</span></span>
+      {%- else %}{{ s.title }}{% endif -%}
+    </h2>
+    {% endif %}
+    {% for g in s.groups %}
+      {% if g.title %}<h3 class="group-title">{{ g.title }}</h3>{% endif %}
+      {% set paras = g.items|selectattr("para")|selectattr("kind", "equalto", "text")|list %}
+      {% set bullets = g.items|rejectattr("para")|selectattr("kind", "equalto", "text")|list %}
+      {% set cards = g.items|rejectattr("kind", "equalto", "text")|list %}
+      {% for p in paras %}<p class="lede">{{ p.html|resolve(root)|safe }}</p>{% endfor %}
+      {% if bullets %}<ul class="tips">{% for t in bullets %}<li>{{ t.html|resolve(root)|safe }}</li>{% endfor %}</ul>{% endif %}
+      {% if cards %}<div class="videos">{% for i in cards %}{{ item(i, root) }}{% endfor %}</div>{% endif %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  {% if note.easier or note.harder %}
+  <nav class="progression" aria-label="Progression" data-i18n-attr="aria-label:progression">
+    {% for e in note.easier %}<a class="step step-easier" href="{{ e.slug }}.html"><span data-i18n="easier">Easier</span><b>{{ e.title }}</b></a>{% endfor %}
+    <span class="step step-here"><span data-i18n="this_one">This one</span><b>{{ note.title }}</b></span>
+    {% for h in note.harder %}<a class="step step-harder" href="{{ h.slug }}.html"><span data-i18n="harder">Harder</span><b>{{ h.title }}</b></a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  {% if related %}
+  <aside class="more">
+    <h2 class="section-title" data-i18n="related">Works the same muscles</h2>
+    <div class="grid">{% for o in related %}{{ card(o, root) }}{% endfor %}</div>
+  </aside>
+  {% endif %}
+</article>
+{% endblock %}
