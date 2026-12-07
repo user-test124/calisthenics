@@ -1,0 +1,5 @@
+- cool exercise https://www.youtube.com/watch?v=8LwG45OO7Nw&ab_channel=PaulTwyman
+- Gina Scarangella - exercices examples - https://www.youtube.com/watch?v=6X0J51uHxrI&t=353s&ab_channel=GinaScarangella
+- Sondre Berg - tips - https://www.youtube.com/watch?app=desktop&v=w6yPVs289z4&list=WL&index=22&ab_channel=SondreBerg
+- Moveblocks - 15 min - https://www.youtube.com/watch?v=Fe5jjhzkB34&ab_channel=MOVEBLOCKS
+- Moveblocks - 15 min - https://www.youtube.com/watch?v=sR4bklRJZQE&list=WL&index=23&ab_channel=MOVEBLOCKS

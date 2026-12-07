@@ -1,0 +1,2 @@
+- flat shoes
+- https://www.youtube.com/watch?v=F1oplii_WkM&list=PLEKZyuZ8Iax3BYwqInvRk77Ux0ds-wToF&index=16&ab_channel=MattOgus
