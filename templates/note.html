@@ -30,7 +30,7 @@
     {% if note.level %}<div><dt data-i18n="level_label">Level</dt><dd>{{ pips(note.level) }} <span data-i18n="level_{{ [note.level, 3]|min }}">{{ note.level }}</span></dd></div>{% endif %}
     {% if note.main and note.main.minutes %}<div><dt data-i18n="duration">Duration</dt><dd>{{ note.main.minutes }} min</dd></div>{% endif %}
     {% if note.main and note.main.channel %}<div><dt data-i18n="creator">With</dt><dd>{{ note.main.channel }}</dd></div>{% endif %}
-    {% if note.muscles %}<div><dt data-i18n="works">Works</dt><dd>{{ tags(note.muscles) }}</dd></div>{% endif %}
+    {% if note.muscles %}<div><dt data-i18n="works">Works</dt><dd>{{ tags(note.muscles, root=root) }}</dd></div>{% endif %}
     {% if note.equipment %}<div><dt data-i18n="equipment">Equipment</dt><dd>{{ tags(note.equipment) }}</dd></div>{% endif %}
   </dl>
   {% elif note.videos %}

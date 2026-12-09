@@ -26,7 +26,7 @@
 {% block main %}
 <div class="wrap">
   {% if muscles|length > 1 %}
-  <nav class="tabs" aria-label="Body part" data-i18n-attr="aria-label:body_part">
+  <nav class="tabs" id="filters" aria-label="Body part" data-i18n-attr="aria-label:body_part">
     <button class="tab" data-muscle="" aria-pressed="true" data-i18n="all">All</button>
     {%- for m in muscles %}
     <button class="tab" data-muscle="{{ m }}" aria-pressed="false"><span data-label="{{ m }}">{{ label(m) }}</span> <span class="count">{{ muscle_count[m] }}</span></button>

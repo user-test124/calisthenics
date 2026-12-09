@@ -10,8 +10,11 @@
 <span class="pips" title="Level {{ level }}" data-i18n-attr="title:level" data-n="{{ level }}">{% for k in range(1, max + 1) %}<i class="pip{% if k <= level %} on l{{ [level, 3]|min }}{% endif %}"></i>{% endfor %}</span>
 {%- endmacro %}
 
-{% macro tags(keys, cls="tag") -%}
-{% for k in keys %}<span class="{{ cls }}" data-label="{{ k }}">{{ label(k) }}</span>{% endfor %}
+{% macro tags(keys, cls="tag", root=None) -%}
+{% for k in keys %}
+  {%- if root is not none %}<a class="{{ cls }}" href="{{ root }}?muscle={{ k|urlencode }}#filters" data-label="{{ k }}">{{ label(k) }}</a>
+  {%- else %}<span class="{{ cls }}" data-label="{{ k }}">{{ label(k) }}</span>{% endif %}
+{%- endfor %}
 {%- endmacro %}
 
 {% macro video(i, root, show_note=false, big=false) -%}

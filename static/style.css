@@ -261,3 +261,7 @@ a.step:hover { background: var(--band-wash); }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { white-space: nowrap; font-size: var(--step-0); }
 }
+
+a.tag { text-decoration: none; }
+a.tag:hover { background: var(--band); color: #fff; }
+.tabs { scroll-margin-top: 1rem; }

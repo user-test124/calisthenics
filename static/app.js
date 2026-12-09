@@ -141,9 +141,12 @@
   document.addEventListener("click", function (e) {
     var tab = e.target.closest(".tab"), chip = e.target.closest(".chip[data-len]");
     if (tab) {
-      muscle = tab.getAttribute("data-muscle");
-      document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-pressed", String(x === tab)); });
-      filter();
+      pickMuscle(tab.getAttribute("data-muscle"));
+      try {   /* keep the choice in the address, so back/share keep it */
+        var url = new URL(location.href);
+        if (muscle) url.searchParams.set("muscle", muscle); else url.searchParams.delete("muscle");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch (err) {}
     }
     if (chip) {
       len = chip.getAttribute("data-len");
@@ -152,6 +155,20 @@
     }
   });
   if (q) q.addEventListener("input", filter);
+
+  function pickMuscle(m) {
+    var tab = document.querySelector('.tab[data-muscle="' + (m || "").replace(/"/g, "") + '"]');
+    if (!tab) return;
+    muscle = m || "";
+    document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-pressed", String(x === tab)); });
+    filter();
+  }
+
+  /* arriving from a muscle tag on a note page: ?muscle=abs */
+  try {
+    var wanted = new URLSearchParams(location.search).get("muscle");
+    if (wanted) pickMuscle(wanted);
+  } catch (err) {}
 
   /* hide the broken-image icon if a thumbnail can't load */
   document.querySelectorAll(".video-play img, .card-thumbs img").forEach(function (img) {
