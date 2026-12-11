@@ -12,7 +12,18 @@
     <div class="masthead-tools">{{ lang_switch() }}</div>
     <h1 class="masthead-title">{{ site_title }}</h1>
     <div class="masthead-lower">
-      <p class="masthead-tagline" data-i18n="tagline">{{ tagline }}</p>
+      <div class="masthead-intro">
+        <p class="masthead-tagline" data-i18n="tagline">{{ tagline }}</p>
+        <nav class="jump" aria-label="On this page" data-i18n-attr="aria-label:on_page">
+          {%- set parts = [] %}
+          {%- if sessions %}{% set _ = parts.append(("#follow-h", sessions|length, "n_sessions")) %}{% endif %}
+          {%- if movements %}{% set _ = parts.append(("#mov-h", movements|length, "n_movements")) %}{% endif %}
+          {%- if stretches %}{% set _ = parts.append(("#str-h", stretches|length, "n_stretches")) %}{% endif %}
+          {%- for href, n, key in parts %}
+          <a href="{{ href }}"><b>{{ n }}</b> <span data-i18n="{{ key }}" data-n="{{ n }}">{{ {"n_sessions": "follow-along workouts", "n_movements": "movements", "n_stretches": "stretches"}[key] }}</span></a>{% if not loop.last %}<span class="dot" aria-hidden="true">·</span>{% endif %}
+          {%- endfor %}
+        </nav>
+      </div>
       <form class="search" role="search" onsubmit="return false">
         <label for="q" class="visually-hidden" data-i18n="search_label">Search</label>
         <input id="q" type="search" placeholder="Search {{ video_count }} videos" data-i18n-attr="placeholder:search_ph" data-n="{{ video_count }}" autocomplete="off" spellcheck="false">
@@ -79,4 +90,19 @@
 
   <p class="empty" hidden></p>
 </div>
+
+{%- set outline = [] %}
+{%- if sessions %}{% set _ = outline.append(("follow-h", "follow", "Follow-along workouts", sessions|length)) %}{% endif %}
+{%- if movements %}{% set _ = outline.append(("mov-h", "movements", "Movements", movements|length)) %}{% endif %}
+{%- if stretches %}{% set _ = outline.append(("str-h", "stretches", "Stretching", stretches|length)) %}{% endif %}
+{%- if others %}{% set _ = outline.append(("notes-h", "notes" if movements else "by_muscle", "Notes", others|length)) %}{% endif %}
+{% if outline|length > 1 %}
+<nav class="outline" aria-label="On this page" data-i18n-attr="aria-label:on_page">
+  <ol>
+    {%- for id, key, text, n in outline %}
+    <li><a href="#{{ id }}" data-target="{{ id }}"><span class="tick" aria-hidden="true"></span><span class="outline-label"><span data-i18n="{{ key }}">{{ text }}</span> <span class="count">{{ n }}</span></span></a></li>
+    {%- endfor %}
+  </ol>
+</nav>
+{% endif %}
 {% endblock %}

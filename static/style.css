@@ -272,3 +272,43 @@ a.video-title:hover { color: var(--band-deep); text-decoration: underline; }
 .photos { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.6rem; }
 .photo-figure { margin: 0; flex: 0 1 30rem; }
 .photo-figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--panel); }
+
+/* light "on this page" line under the tagline */
+.masthead-intro { display: flex; flex-direction: column; gap: 0.9rem; }
+.jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; font-size: var(--step-0); }
+.jump a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+.jump a b { font: 700 1.15em/1 var(--display); color: var(--band-deep); }
+.jump a:hover { border-bottom-color: var(--band); }
+.jump .dot { color: var(--ink-soft); }
+.section-title { scroll-margin-top: 1.2rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* "On this page" outline on the right, like a document outline:
+   short ticks while reading, names on hover */
+.outline {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  z-index: 5; opacity: 0; pointer-events: none; transition: opacity .25s ease;
+}
+.outline.show { opacity: 1; pointer-events: auto; }
+.outline ol {
+  list-style: none; margin: 0; padding: 0.8rem 0.9rem 0.8rem 1rem;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.7rem;
+  border-radius: 12px 0 0 12px; transition: background .2s ease, box-shadow .2s ease;
+}
+.outline a { display: flex; flex-direction: row-reverse; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--ink-soft); }
+.outline .tick { display: block; width: 16px; height: 3px; border-radius: 2px; background: #D9C2AB; transition: width .2s ease, background .2s ease; }
+.outline .outline-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .25s ease, opacity .2s ease; font-size: var(--step--1); }
+.outline .count { font-size: 0.75rem; color: var(--ink-soft); }
+.outline a.active { color: var(--ink); font-weight: 700; }
+.outline a.active .tick { width: 28px; background: var(--band); }
+.outline a:hover .tick { background: var(--band-deep); }
+.outline:hover ol, .outline:focus-within ol { background: rgba(255, 249, 241, .96); box-shadow: 0 6px 24px rgba(90, 50, 20, .12); }
+.outline:hover .outline-label, .outline:focus-within .outline-label { max-width: 18rem; opacity: 1; }
+.outline li[hidden] { display: none; }
+
+/* phones: no hover, so the inline line under the tagline does this job */
+.jump { display: none; }
+@media (max-width: 760px) {
+  .outline { display: none; }
+  .jump { display: flex; }
+}

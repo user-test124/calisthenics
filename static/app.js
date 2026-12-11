@@ -3,7 +3,7 @@
   "use strict";
   var STRINGS = {
     en: {
-      movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
+      n_sessions: "follow-along workouts", n_sessions_one: "follow-along workout", n_movements: "movements", n_movements_one: "movement", n_stretches: "stretches", n_stretches_one: "stretch", on_page: "On this page", movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
       skip: "Skip to content", footer: "Notes from the bar, the rings and the floor.", language: "Language",
       search_label: "Search notes and videos", search_ph: "Search {n} videos", categories: "Categories", all: "All",
       by_muscle: "By body part", follow: "Follow-along workouts", duration: "Duration",
@@ -14,7 +14,7 @@
       nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
     },
     fr: {
-      movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
+      n_sessions: "séances à suivre", n_sessions_one: "séance à suivre", n_movements: "mouvements", n_movements_one: "mouvement", n_stretches: "étirements", n_stretches_one: "étirement", on_page: "Sur cette page", movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
       skip: "Aller au contenu", footer: "Notes de barre, d’anneaux et de sol.", language: "Langue",
       search_label: "Chercher dans les notes et les vidéos", search_ph: "Chercher parmi {n} vidéos", categories: "Catégories", all: "Tout",
       by_muscle: "Par partie du corps", follow: "Séances à suivre", duration: "Durée",
@@ -25,7 +25,7 @@
       nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
     },
     it: {
-      movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
+      n_sessions: "allenamenti da seguire", n_sessions_one: "allenamento da seguire", n_movements: "movimenti", n_movements_one: "movimento", n_stretches: "allungamenti", n_stretches_one: "allungamento", on_page: "In questa pagina", movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
       skip: "Vai al contenuto", footer: "Appunti di sbarra, anelli e pavimento.", language: "Lingua",
       search_label: "Cerca tra note e video", search_ph: "Cerca tra {n} video", categories: "Categorie", all: "Tutto",
       by_muscle: "Per parte del corpo", follow: "Allenamenti da seguire", duration: "Durata",
@@ -46,7 +46,7 @@
   function t(key, el) {
     var s = (STRINGS[lang] || STRINGS.en);
     var n = el && el.getAttribute("data-n");
-    if (key === "videos" && n === "1") key = "videos_one";
+    if (n === "1" && (s[key + "_one"] || STRINGS.en[key + "_one"])) key = key + "_one";
     var str = s[key] || STRINGS.en[key] || "";
     var x = el && el.getAttribute("data-x");
     var lx = el && el.getAttribute("data-label-x");
@@ -131,6 +131,7 @@
       });
       follow.hidden = n === 0 && !range; total += n;
     }
+    updateOutline();
     var empty = document.querySelector(".empty");
     if (empty) {
       empty.hidden = total > 0;
@@ -164,6 +165,31 @@
     filter();
   }
 
+  /* ---------- outline on the right: show it once past the header, mark the section being read ---------- */
+  var outline = document.querySelector(".outline");
+  function updateOutline() {
+    if (!outline) return;
+    var head = document.querySelector(".masthead");
+    outline.classList.toggle("show", !head || head.getBoundingClientRect().bottom < 80);
+    var links = outline.querySelectorAll("a[data-target]"), current = null;
+    links.forEach(function (a) {
+      var h = document.getElementById(a.getAttribute("data-target"));
+      var sec = h && h.closest("section");
+      var gone = !sec || sec.hidden;
+      a.parentNode.hidden = gone;
+      if (!gone && h.getBoundingClientRect().top < window.innerHeight * 0.4) current = a;
+    });
+    if (!current) current = Array.prototype.find.call(links, function (a) { return !a.parentNode.hidden; });
+    links.forEach(function (a) { a.classList.toggle("active", a === current); });
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; updateOutline(); });
+  }, { passive: true });
+  window.addEventListener("resize", updateOutline);
+
   /* arriving from a muscle tag on a note page: ?muscle=abs */
   try {
     var wanted = new URLSearchParams(location.search).get("muscle");
@@ -177,4 +203,5 @@
   });
 
   apply();
+  updateOutline();
 })();
