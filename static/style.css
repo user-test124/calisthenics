@@ -264,3 +264,11 @@ a.tag:hover { background: var(--band); color: #fff; }
 .tabs { scroll-margin-top: 1rem; }
 a.video-title { color: var(--ink); text-decoration: none; }
 a.video-title:hover { color: var(--band-deep); text-decoration: underline; }
+
+/* pictures from the notes */
+.card-thumbs.photo { background: #FBF5F0; border: 1px solid var(--rule); }
+.card-thumbs.photo { display: block; position: relative; }
+.card-thumbs.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.photos { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.6rem; }
+.photo-figure { margin: 0; flex: 0 1 30rem; }
+.photo-figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--panel); }

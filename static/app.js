@@ -3,7 +3,7 @@
   "use strict";
   var STRINGS = {
     en: {
-      movements: "Movements", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
+      movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
       skip: "Skip to content", footer: "Notes from the bar, the rings and the floor.", language: "Language",
       search_label: "Search notes and videos", search_ph: "Search {n} videos", categories: "Categories", all: "All",
       by_muscle: "By body part", follow: "Follow-along workouts", duration: "Duration",
@@ -14,7 +14,7 @@
       nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
     },
     fr: {
-      movements: "Mouvements", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
+      movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
       skip: "Aller au contenu", footer: "Notes de barre, d’anneaux et de sol.", language: "Langue",
       search_label: "Chercher dans les notes et les vidéos", search_ph: "Chercher parmi {n} vidéos", categories: "Catégories", all: "Tout",
       by_muscle: "Par partie du corps", follow: "Séances à suivre", duration: "Durée",
@@ -25,7 +25,7 @@
       nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
     },
     it: {
-      movements: "Movimenti", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
+      movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
       skip: "Vai al contenuto", footer: "Appunti di sbarra, anelli e pavimento.", language: "Lingua",
       search_label: "Cerca tra note e video", search_ph: "Cerca tra {n} video", categories: "Categorie", all: "Tutto",
       by_muscle: "Per parte del corpo", follow: "Allenamenti da seguire", duration: "Durata",

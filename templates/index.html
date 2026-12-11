@@ -59,6 +59,15 @@
   </section>
   {% endif %}
 
+  {% if stretches %}
+  <section class="filterable" aria-labelledby="str-h">
+    <h2 id="str-h" class="section-title" data-i18n="stretches">Stretching</h2>
+    <div class="grid">
+      {%- for n in stretches %}{{ card(n, root) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {% if others %}
   <section class="filterable" aria-labelledby="notes-h">
     <h2 id="notes-h" class="section-title" data-i18n="{{ 'notes' if movements else 'by_muscle' }}">{{ 'Notes' if movements else 'By body part' }}</h2>

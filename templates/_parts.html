@@ -53,13 +53,17 @@
 {% macro card(n, root) -%}
 {% set vids = n.videos %}
 <a class="card" href="{{ root }}notes/{{ n.slug }}.html" data-muscles="{{ n.muscles|join(' ') }}" data-search="{{ n.search }}">
-  <span class="card-thumbs n{{ [vids|length, 1 if n.kind == 'movement' else 4]|min }}" aria-hidden="true">
-    {%- for v in vids[:(1 if n.kind == 'movement' else 4)] %}<img src="{{ v.thumb }}" alt="" loading="lazy">{% else %}<span class="card-blank">{{ n.title[:1] }}</span>{% endfor -%}
+  {%- if not vids and n.images %}
+  <span class="card-thumbs n1 photo" aria-hidden="true"><img src="{{ root }}{{ n.images[0].url }}" alt="" loading="lazy"></span>
+  {%- else %}
+  <span class="card-thumbs n{{ [vids|length, 1 if n.kind in ('movement', 'stretching') else 4]|min }}" aria-hidden="true">
+    {%- for v in vids[:(1 if n.kind in ('movement', 'stretching') else 4)] %}<img src="{{ v.thumb }}" alt="" loading="lazy">{% else %}<span class="card-blank">{{ n.title[:1] }}</span>{% endfor -%}
   </span>
+  {%- endif %}
   <span class="card-title">{{ n.title }}</span>
   <span class="card-meta">
     {%- if n.levels %}<span class="pips-row">{% for l in n.levels %}{{ pips(l) }}{% endfor %}</span>{% endif -%}
-    {%- if n.kind == "movement" %}{% if n.equipment %}<span>{% for e in n.equipment %}<span data-label="{{ e }}">{{ label(e) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {%- if n.kind in ("movement", "stretching") %}{% if n.equipment %}<span>{% for e in n.equipment %}<span data-label="{{ e }}">{{ label(e) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
     {%- elif vids %}<span data-i18n="videos" data-n="{{ vids|length }}">{{ vids|length }} videos</span>{% endif -%}
   </span>
 </a>

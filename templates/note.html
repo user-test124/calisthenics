@@ -4,7 +4,7 @@
 {% block description %}{{ note.title }}{% endblock %}
 {% block meta %}
 <meta property="og:title" content="{{ note.title }}">
-{% if note.videos %}<meta property="og:image" content="https://i.ytimg.com/vi/{{ note.videos[0].vid }}/hqdefault.jpg">{% endif %}
+{% if note.videos %}<meta property="og:image" content="https://i.ytimg.com/vi/{{ note.videos[0].vid }}/hqdefault.jpg">{% elif note.images %}<meta property="og:image" content="{{ site_url }}/{{ note.images[0].url }}">{% endif %}
 {% endblock %}
 {% block body_class %}note-page{% endblock %}
 {% block header %}
@@ -20,6 +20,7 @@
 <article class="wrap note">
   <p class="crumbs">
     {% if note.kind == "movement" %}<a href="{{ root }}#mov-h" data-i18n="movement">Movement</a>
+    {% elif note.kind == "stretching" %}<a href="{{ root }}#str-h" data-i18n="stretch">Stretch</a>
     {% elif note.kind == "session" %}<a href="{{ root }}#follow-h" data-i18n="session">Follow-along workout</a>
     {% else %}<a href="{{ root }}" data-i18n="notes">Notes</a>{% endif %}
   </p>
@@ -57,9 +58,11 @@
     {% endif %}
     {% for g in s.groups %}
       {% if g.title %}<h3 class="group-title">{{ g.title }}</h3>{% endif %}
+      {% set photos = g.items|selectattr("kind", "equalto", "image")|list %}
       {% set paras = g.items|selectattr("para")|selectattr("kind", "equalto", "text")|list %}
       {% set bullets = g.items|rejectattr("para")|selectattr("kind", "equalto", "text")|list %}
-      {% set cards = g.items|rejectattr("kind", "equalto", "text")|list %}
+      {% set cards = g.items|selectattr("kind", "in", ["video", "link"])|list %}
+      {% if photos %}<div class="photos">{% for ph in photos %}<figure class="photo-figure"><a href="{{ root }}{{ ph.url }}" target="_blank" rel="noopener"><img src="{{ root }}{{ ph.url }}" alt="{{ note.title }}" loading="lazy"></a></figure>{% endfor %}</div>{% endif %}
       {% for p in paras %}<p class="lede">{{ p.html|resolve(root)|safe }}</p>{% endfor %}
       {% if bullets %}<ul class="tips">{% for t in bullets %}<li>{{ t.html|resolve(root)|safe }}</li>{% endfor %}</ul>{% endif %}
       {% if cards %}<div class="videos">{% for i in cards %}{{ item(i, root) }}{% endfor %}</div>{% endif %}

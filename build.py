@@ -11,6 +11,9 @@ Two kinds of notes (see the templates in the vault), told apart by `type:`:
   harder: "[[Dragon Flag]]"      level: 2
                                  equipment: [none]
 
+`type: stretching` takes the same properties and body as a movement and gets
+its own section on the home page.
+
 A movement's body holds a short description, a `## Videos` list and
 `## Key points`. A session's body is free text about the workout.
 
@@ -62,6 +65,10 @@ LABELS: dict[str, dict[str, str]] = {
     "quads":      {"en": "Quads",      "fr": "Quadriceps",   "it": "Quadricipiti"},
     "hamstrings": {"en": "Hamstrings", "fr": "Ischios",      "it": "Femorali"},
     "glutes":     {"en": "Glutes",     "fr": "Fessiers",     "it": "Glutei"},
+    "adductors":  {"en": "Adductors",  "fr": "Adducteurs",   "it": "Adduttori"},
+    "neck":       {"en": "Neck",       "fr": "Cou",          "it": "Collo"},
+    "hip flexor": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca"},
+    "hip-flexors": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca"},
     "mobility":   {"en": "Mobility",   "fr": "Mobilité",     "it": "Mobilità"},
     "posture":    {"en": "Posture",    "fr": "Posture",      "it": "Postura"},
     "full-body":  {"en": "Full body",  "fr": "Corps entier", "it": "Total body"},
@@ -74,6 +81,9 @@ LABELS: dict[str, dict[str, str]] = {
     "wall":       {"en": "Wall",       "fr": "Mur",          "it": "Muro"},
     "towel":      {"en": "Towel",      "fr": "Serviette",    "it": "Asciugamano"},
     "band":       {"en": "Band",       "fr": "Élastique",    "it": "Elastico"},
+    "barbell":    {"en": "Barbell",    "fr": "Barre de musculation", "it": "Bilanciere"},
+    "door":       {"en": "Door frame", "fr": "Cadre de porte", "it": "Telaio della porta"},
+    "foam-roller": {"en": "Foam roller", "fr": "Rouleau de massage", "it": "Rullo"},
     "_":          {"en": "General",    "fr": "Général",      "it": "Generale"},
 }
 
@@ -247,7 +257,7 @@ def build_site(content: Path, out: Path):
 
     @dataclass
     class Item:
-        kind: str                 # video | link | text
+        kind: str                 # video | link | image | text
         title: str = ""
         url: str = ""
         vid: str = ""
@@ -289,7 +299,7 @@ def build_site(content: Path, out: Path):
         path: Path
         rel: str
         title: str
-        kind: str                         # movement | session | note
+        kind: str                         # movement | stretching | session | note
         props: dict
         slug: str = ""
         sections: list = field(default_factory=list)
@@ -316,6 +326,10 @@ def build_site(content: Path, out: Path):
         @property
         def items(self) -> list:
             return [i for s in self.sections for g in s.groups for i in g.items]
+
+        @property
+        def images(self) -> list:
+            return [i for i in self.items if i.kind == "image"]
 
         @property
         def videos(self) -> list:
@@ -383,6 +397,11 @@ def build_site(content: Path, out: Path):
         bare = MD_LINK.sub(lambda m: "" if m.group(1).strip().lower() in SKIP_LINK_WORDS else m.group(1), text)
         urls = [u for _, u in MD_LINK.findall(text)] + URL.findall(bare)
         bare = URL.sub("", bare)
+        alone = EMBED.fullmatch(text) or MD_EMBED.fullmatch(text)
+        if alone:
+            found = media_url(unquote_path(alone.group(1)))
+            if found and found[1] in IMAGE_EXT:
+                return Item(kind="image", url=found[0], follow=follow)
         if not urls or EMBED.search(text) or (para and len(bare.split()) > 12):
             return Item(kind="text", html=inline_html(text, where), para=para, follow=follow)
         url = urls[0].rstrip(".,;")
@@ -415,7 +434,7 @@ def build_site(content: Path, out: Path):
             text = text[m.end():]
         props = {str(k).lower(): v for k, v in props.items()}
         kind = str(props.get("type") or "").strip().lower()
-        kind = kind if kind in {"movement", "session"} else "note"
+        kind = kind if kind in {"movement", "stretching", "session"} else "note"
 
         title = str(props.get("title") or path.stem)
         lines = text.split("\n")
@@ -553,7 +572,9 @@ def build_site(content: Path, out: Path):
 
     env.filters["resolve"] = resolve
 
-    movements = sorted([n for n in notes if n.kind == "movement"], key=lambda n: (n.level or 9, fold(n.title)))
+    by_level = lambda n: (n.level or 9, fold(n.title))
+    movements = sorted([n for n in notes if n.kind == "movement"], key=by_level)
+    stretches = sorted([n for n in notes if n.kind == "stretching"], key=by_level)
     sessions = [n.main for n in notes if n.kind == "session" and n.main]
     sessions += [i for n in notes if n.kind == "note" for i in n.items if i.follow and i.kind == "video"]
     sessions.sort(key=lambda i: (i.minutes is None, i.minutes or 0, fold(i.title)))
@@ -573,10 +594,11 @@ def build_site(content: Path, out: Path):
                                        ensure_ascii=False).replace("</", "<\\/"))
 
     (out / "index.html").write_text(env.get_template("index.html").render(
-        **common, root="", movements=movements, sessions=sessions, others=others, muscles=muscles,
+        **common, root="", movements=movements, stretches=stretches, sessions=sessions, others=others, muscles=muscles,
         muscle_count=muscle_count, video_count=len({i.vid for n in notes for i in n.videos})), encoding="utf-8")
     for n in notes:
-        related = [o for o in movements if o is not n and set(o.muscles) & set(n.muscles)
+        pool = stretches if n.kind == "stretching" else movements
+        related = [o for o in pool if o is not n and set(o.muscles) & set(n.muscles)
                    and o not in n.easier + n.harder][:4]
         (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
             **common, root="../", note=n, related=related), encoding="utf-8")
@@ -587,7 +609,7 @@ def build_site(content: Path, out: Path):
         shutil.copy2(src, out / dst)
     (out / ".nojekyll").write_text("")
 
-    print(f"Built {len(movements)} movements, {len(sessions)} sessions, {len(others)} other notes, "
+    print(f"Built {len(movements)} movements, {len(stretches)} stretches, {len(sessions)} sessions, {len(others)} other notes, "
           f"{len(media)} media files -> {out}")
     if held:
         print(f"  {held} notes marked publish: false were left out")
