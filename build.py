@@ -39,7 +39,7 @@ from pathlib import Path
 # --------------------------------------------------------------------------
 # Settings — change freely
 # --------------------------------------------------------------------------
-SITE_TITLE = "calisthenics"
+SITE_TITLE = "Move Blocks"
 LANGUAGES = ["en", "fr", "it"]          # site words only; the notes stay as written
 SITE_TAGLINE = {
     "en": "Movements, progressions and follow-along workouts worth coming back to.",
