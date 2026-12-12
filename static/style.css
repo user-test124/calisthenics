@@ -312,3 +312,32 @@ a.video-title:hover { color: var(--band-deep); text-decoration: underline; }
   .outline { display: none; }
   .jump { display: flex; }
 }
+
+/* ---------- Suns, used sparingly ---------- */
+/* a rising sun behind the home header, half below its bottom edge */
+.masthead { position: relative; overflow: hidden; isolation: isolate; }
+.masthead > .wrap { position: relative; z-index: 1; }
+.masthead::before, .masthead::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
+  left: calc(100% - clamp(12rem, 22vw, 20rem)); bottom: 0; transform: translate(-50%, 50%);
+}
+.masthead::before {            /* the disc */
+  width: clamp(14rem, 26vw, 23rem); aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 45%, #FFD08A 0%, #FFB062 58%, #FF9655 100%);
+  opacity: .62;
+}
+.masthead::after {             /* thin rays around it */
+  width: clamp(24rem, 46vw, 40rem); aspect-ratio: 1;
+  background: repeating-conic-gradient(from 3deg, rgba(255, 140, 70, .22) 0deg 1.6deg, transparent 1.6deg 12deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 58%, transparent 72%);
+          mask: radial-gradient(circle, transparent 0 34%, #000 35% 58%, transparent 72%);
+}
+@media (max-width: 560px) {
+  .masthead::before { width: 11rem; } .masthead::after { width: 19rem; }
+  .masthead::before, .masthead::after { left: calc(100% - 4rem); }
+}
+
+/* small sun before the site name on note pages */
+.brand { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sun-mark { width: 1.05em; height: 1.05em; fill: var(--band); stroke: var(--band); stroke-width: 1.8; flex: none; }
+.brand:hover .sun-mark { fill: var(--band-deep); stroke: var(--band-deep); }

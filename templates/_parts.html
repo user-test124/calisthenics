@@ -1,3 +1,7 @@
+{% macro sun_mark(cls="sun-mark") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.6"/><g stroke-linecap="round">{% for a in range(0, 360, 45) %}<line x1="12" y1="3" x2="12" y2="5.4" transform="rotate({{ a }} 12 12)"/>{% endfor %}</g></svg>
+{%- endmacro %}
+
 {% macro lang_switch() -%}
   {% if languages|length > 1 %}
   <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:language">

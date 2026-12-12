@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_parts.html" import lang_switch, item, card, video, pips, tags with context %}
+{% from "_parts.html" import sun_mark, lang_switch, item, card, video, pips, tags with context %}
 {% block title %}{{ note.title }} · {{ site_title }}{% endblock %}
 {% block description %}{{ note.title }}{% endblock %}
 {% block meta %}
@@ -10,7 +10,7 @@
 {% block header %}
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="{{ root }}">{{ site_title }}</a>
+    <a class="brand" href="{{ root }}">{{ sun_mark() }}{{ site_title }}</a>
     {{ lang_switch() }}
   </div>
 </header>
