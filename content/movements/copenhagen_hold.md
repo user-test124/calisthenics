@@ -2,7 +2,7 @@
 type: movement
 muscles:
   - adductors
-level:
+level: 2
 equipment:
 easier:
 harder:
@@ -11,6 +11,9 @@ harder:
 
 Side plank with the top leg resting on a bench or chair, bottom leg free. Works the inner thighs (adductors) and the obliques.
 
+You can make it dynamic as shown in the image for a harder workout. 
+
+![[copenhagen-plank.jpg]]
 ## Videos
 - 
 
