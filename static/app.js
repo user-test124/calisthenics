@@ -3,7 +3,7 @@
   "use strict";
   var STRINGS = {
     en: {
-      n_sessions: "follow-along workouts", n_sessions_one: "follow-along workout", n_movements: "movements", n_movements_one: "movement", n_stretches: "stretches", n_stretches_one: "stretch", on_page: "On this page", movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
+      warmups: "Warm-up", warmup: "Warm-up", flows: "Flow", flow: "Flow", n_warmups: "warm-ups", n_warmups_one: "warm-up", n_flows: "flows", n_flows_one: "flow", n_sessions: "follow-along workouts", n_sessions_one: "follow-along workout", n_movements: "movements", n_movements_one: "movement", n_stretches: "stretches", n_stretches_one: "stretch", on_page: "On this page", movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
       skip: "Skip to content", footer: "Notes from the bar, the rings and the floor.", language: "Language",
       search_label: "Search notes and videos", search_ph: "Search {n} videos", categories: "Categories", all: "All",
       by_muscle: "By body part", follow: "Follow-along workouts", duration: "Duration",
@@ -14,7 +14,7 @@
       nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
     },
     fr: {
-      n_sessions: "séances à suivre", n_sessions_one: "séance à suivre", n_movements: "mouvements", n_movements_one: "mouvement", n_stretches: "étirements", n_stretches_one: "étirement", on_page: "Sur cette page", movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
+      warmups: "Échauffement", warmup: "Échauffement", flows: "Flow", flow: "Flow", n_warmups: "échauffements", n_warmups_one: "échauffement", n_flows: "flows", n_flows_one: "flow", n_sessions: "séances à suivre", n_sessions_one: "séance à suivre", n_movements: "mouvements", n_movements_one: "mouvement", n_stretches: "étirements", n_stretches_one: "étirement", on_page: "Sur cette page", movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
       skip: "Aller au contenu", footer: "Notes de barre, d’anneaux et de sol.", language: "Langue",
       search_label: "Chercher dans les notes et les vidéos", search_ph: "Chercher parmi {n} vidéos", categories: "Catégories", all: "Tout",
       by_muscle: "Par partie du corps", follow: "Séances à suivre", duration: "Durée",
@@ -25,7 +25,7 @@
       nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
     },
     it: {
-      n_sessions: "allenamenti da seguire", n_sessions_one: "allenamento da seguire", n_movements: "movimenti", n_movements_one: "movimento", n_stretches: "allungamenti", n_stretches_one: "allungamento", on_page: "In questa pagina", movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
+      warmups: "Riscaldamento", warmup: "Riscaldamento", flows: "Flow", flow: "Flow", n_warmups: "riscaldamenti", n_warmups_one: "riscaldamento", n_flows: "flow", n_flows_one: "flow", n_sessions: "allenamenti da seguire", n_sessions_one: "allenamento da seguire", n_movements: "movimenti", n_movements_one: "movimento", n_stretches: "allungamenti", n_stretches_one: "allungamento", on_page: "In questa pagina", movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
       skip: "Vai al contenuto", footer: "Appunti di sbarra, anelli e pavimento.", language: "Lingua",
       search_label: "Cerca tra note e video", search_ph: "Cerca tra {n} video", categories: "Categorie", all: "Tutto",
       by_muscle: "Per parte del corpo", follow: "Allenamenti da seguire", duration: "Durata",
@@ -34,6 +34,17 @@
       empty: "Niente corrisponde a «{q}». Prova un movimento, come «squat», o un canale.",
       nothing_yet: "Ancora niente qui.",
       nf_title: "Questa pagina non è nel quaderno", nf_text: "Forse la nota è stata rinominata.", nf_link: "Vedi tutte le note"
+    },
+    de: {
+      warmups: "Aufwärmen", warmup: "Aufwärmen", flows: "Flow", flow: "Flow", n_warmups: "Aufwärmprogramme", n_warmups_one: "Aufwärmprogramm", n_flows: "Flows", n_flows_one: "Flow", n_sessions: "Workouts zum Mitmachen", n_sessions_one: "Workout zum Mitmachen", n_movements: "Übungen", n_movements_one: "Übung", n_stretches: "Dehnübungen", n_stretches_one: "Dehnübung", on_page: "Auf dieser Seite", movements: "Übungen", stretches: "Dehnen", stretch: "Dehnübung", notes: "Notizen", movement: "Übung", session: "Workout zum Mitmachen", body_part: "Körperpartie", level_label: "Niveau", level_1: "Anfänger", level_2: "Fortgeschritten", level_3: "Profi", creator: "Mit", works: "Trainiert", equipment: "Ausrüstung", on_youtube: "Auf YouTube ansehen", easier: "Leichter", harder: "Schwerer", this_one: "Diese", related: "Trainiert dieselben Muskeln", progression: "Progression",
+      skip: "Zum Inhalt springen", footer: "Notizen von der Stange, den Ringen und dem Boden.", language: "Sprache",
+      search_label: "Notizen und Videos durchsuchen", search_ph: "{n} Videos durchsuchen", categories: "Kategorien", all: "Alle",
+      by_muscle: "Nach Körperpartie", follow: "Workouts zum Mitmachen", duration: "Dauer",
+      any_length: "Jede Länge", len_short: "Bis 10 Min.", len_mid: "11–19 Min.", len_long: "20 Min. +",
+      videos: "{n} Videos", videos_one: "1 Video", level: "Niveau {n}", play: "Abspielen: {x}", more: "Mehr in {x}",
+      empty: "Nichts passt zu „{q}“. Versuch eine Übung wie „Squat“ oder einen Kanal.",
+      nothing_yet: "Hier steht noch nichts.",
+      nf_title: "Diese Seite ist nicht im Notizbuch", nf_text: "Die Notiz wurde vielleicht umbenannt.", nf_link: "Alle Notizen ansehen"
     }
   };
 

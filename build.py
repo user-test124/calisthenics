@@ -43,48 +43,53 @@ from pathlib import Path
 # Settings — change freely
 # --------------------------------------------------------------------------
 SITE_TITLE = "Move Blocks"
-LANGUAGES = ["en", "fr", "it"]          # site words only; the notes stay as written
+LANGUAGES = ["en", "fr", "it", "de"]          # site words only; the notes stay as written
 SITE_TAGLINE = {
     "en": "Movements, progressions and follow-along workouts worth coming back to.",
     "fr": "Mouvements, progressions et séances à suivre, à garder sous la main.",
     "it": "Movimenti, progressioni e allenamenti da seguire, da tenere a portata di mano.",
+    "de": "Übungen, Progressionen und Workouts zum Mitmachen, die man immer wieder braucht.",
 }
 SITE_URL = "https://user-test124.github.io/calisthenics"
 
 # Names of muscles, equipment and folders in each language. Anything missing
 # shows under its own name ("parallettes" -> "Parallettes").
 LABELS: dict[str, dict[str, str]] = {
-    "back":       {"en": "Back",       "fr": "Dos",          "it": "Schiena"},
-    "chest":      {"en": "Chest",      "fr": "Pectoraux",    "it": "Petto"},
-    "shoulders":  {"en": "Shoulders",  "fr": "Épaules",      "it": "Spalle"},
-    "arms":       {"en": "Arms",       "fr": "Bras",         "it": "Braccia"},
-    "core":       {"en": "Core",       "fr": "Gainage",      "it": "Core"},
-    "abs":        {"en": "Abs",        "fr": "Abdos",        "it": "Addominali"},
-    "obliques":   {"en": "Obliques",   "fr": "Obliques",     "it": "Obliqui"},
-    "legs":       {"en": "Legs",       "fr": "Jambes",       "it": "Gambe"},
-    "quads":      {"en": "Quads",      "fr": "Quadriceps",   "it": "Quadricipiti"},
-    "hamstrings": {"en": "Hamstrings", "fr": "Ischios",      "it": "Femorali"},
-    "glutes":     {"en": "Glutes",     "fr": "Fessiers",     "it": "Glutei"},
-    "adductors":  {"en": "Adductors",  "fr": "Adducteurs",   "it": "Adduttori"},
-    "neck":       {"en": "Neck",       "fr": "Cou",          "it": "Collo"},
-    "hip flexor": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca"},
-    "hip-flexors": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca"},
-    "mobility":   {"en": "Mobility",   "fr": "Mobilité",     "it": "Mobilità"},
-    "posture":    {"en": "Posture",    "fr": "Posture",      "it": "Postura"},
-    "full-body":  {"en": "Full body",  "fr": "Corps entier", "it": "Total body"},
-    "skills":     {"en": "Skills",     "fr": "Figures",      "it": "Skill"},
-    "none":       {"en": "No equipment", "fr": "Sans matériel", "it": "Senza attrezzi"},
-    "bar":        {"en": "Bar",        "fr": "Barre",        "it": "Sbarra"},
-    "rings":      {"en": "Rings",      "fr": "Anneaux",      "it": "Anelli"},
-    "parallettes": {"en": "Parallettes", "fr": "Parallettes", "it": "Parallette"},
-    "chair":      {"en": "Chair",      "fr": "Chaise",       "it": "Sedia"},
-    "wall":       {"en": "Wall",       "fr": "Mur",          "it": "Muro"},
-    "towel":      {"en": "Towel",      "fr": "Serviette",    "it": "Asciugamano"},
-    "band":       {"en": "Band",       "fr": "Élastique",    "it": "Elastico"},
-    "barbell":    {"en": "Barbell",    "fr": "Barre de musculation", "it": "Bilanciere"},
-    "door":       {"en": "Door frame", "fr": "Cadre de porte", "it": "Telaio della porta"},
-    "foam-roller": {"en": "Foam roller", "fr": "Rouleau de massage", "it": "Rullo"},
-    "_":          {"en": "General",    "fr": "Général",      "it": "Generale"},
+    "back":       {"en": "Back",       "fr": "Dos",          "it": "Schiena", "de": "Rücken"},
+    "chest":      {"en": "Chest",      "fr": "Pectoraux",    "it": "Petto", "de": "Brust"},
+    "shoulders":  {"en": "Shoulders",  "fr": "Épaules",      "it": "Spalle", "de": "Schultern"},
+    "arms":       {"en": "Arms",       "fr": "Bras",         "it": "Braccia", "de": "Arme"},
+    "core":       {"en": "Core",       "fr": "Gainage",      "it": "Core", "de": "Rumpf"},
+    "abs":        {"en": "Abs",        "fr": "Abdos",        "it": "Addominali", "de": "Bauch"},
+    "obliques":   {"en": "Obliques",   "fr": "Obliques",     "it": "Obliqui", "de": "Schräge Bauchmuskeln"},
+    "legs":       {"en": "Legs",       "fr": "Jambes",       "it": "Gambe", "de": "Beine"},
+    "quads":      {"en": "Quads",      "fr": "Quadriceps",   "it": "Quadricipiti", "de": "Quadrizeps"},
+    "hamstrings": {"en": "Hamstrings", "fr": "Ischios",      "it": "Femorali", "de": "Beinbeuger"},
+    "glutes":     {"en": "Glutes",     "fr": "Fessiers",     "it": "Glutei", "de": "Gesäß"},
+    "adductors":  {"en": "Adductors",  "fr": "Adducteurs",   "it": "Adduttori", "de": "Adduktoren"},
+    "neck":       {"en": "Neck",       "fr": "Cou",          "it": "Collo", "de": "Nacken"},
+    "hip flexor": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca", "de": "Hüftbeuger"},
+    "hip-flexors": {"en": "Hip flexors", "fr": "Fléchisseurs de hanche", "it": "Flessori dell'anca", "de": "Hüftbeuger"},
+    "mobility":   {"en": "Mobility",   "fr": "Mobilité",     "it": "Mobilità", "de": "Mobilität"},
+    "posture":    {"en": "Posture",    "fr": "Posture",      "it": "Postura", "de": "Haltung"},
+    "full-body":  {"en": "Full body",  "fr": "Corps entier", "it": "Total body", "de": "Ganzkörper"},
+    "skills":     {"en": "Skills",     "fr": "Figures",      "it": "Skill", "de": "Skills"},
+    "none":       {"en": "No equipment", "fr": "Sans matériel", "it": "Senza attrezzi", "de": "Ohne Geräte"},
+    "bar":        {"en": "Bar",        "fr": "Barre",        "it": "Sbarra", "de": "Stange"},
+    "rings":      {"en": "Rings",      "fr": "Anneaux",      "it": "Anelli", "de": "Ringe"},
+    "parallettes": {"en": "Parallettes", "fr": "Parallettes", "it": "Parallette", "de": "Parallettes"},
+    "chair":      {"en": "Chair",      "fr": "Chaise",       "it": "Sedia", "de": "Stuhl"},
+    "wall":       {"en": "Wall",       "fr": "Mur",          "it": "Muro", "de": "Wand"},
+    "towel":      {"en": "Towel",      "fr": "Serviette",    "it": "Asciugamano", "de": "Handtuch"},
+    "band":       {"en": "Band",       "fr": "Élastique",    "it": "Elastico", "de": "Fitnessband"},
+    "barbell":    {"en": "Barbell",    "fr": "Barre de musculation", "it": "Bilanciere", "de": "Langhantel"},
+    "door":       {"en": "Door frame", "fr": "Cadre de porte", "it": "Telaio della porta", "de": "Türrahmen"},
+    "deltoid":    {"en": "Deltoids",   "fr": "Deltoïdes",    "it": "Deltoidi",     "de": "Deltamuskel"},
+    "trapezoid":  {"en": "Trapezius",  "fr": "Trapèzes",     "it": "Trapezio",     "de": "Trapezmuskel"},
+    "trapezius":  {"en": "Trapezius",  "fr": "Trapèzes",     "it": "Trapezio",     "de": "Trapezmuskel"},
+    "wrists":     {"en": "Wrists",     "fr": "Poignets",     "it": "Polsi",        "de": "Handgelenke"},
+    "foam-roller": {"en": "Foam roller", "fr": "Rouleau de massage", "it": "Rullo", "de": "Faszienrolle"},
+    "_":          {"en": "General",    "fr": "Général",      "it": "Generale", "de": "Allgemein"},
 }
 
 IGNORED_DIRS = {"ressource", "resources", "attachments", "assets", "templates", ".obsidian"}
@@ -434,7 +439,7 @@ def build_site(content: Path, out: Path):
             text = text[m.end():]
         props = {str(k).lower(): v for k, v in props.items()}
         kind = str(props.get("type") or "").strip().lower()
-        kind = kind if kind in {"movement", "stretching", "session"} else "note"
+        kind = kind if kind in {"movement", "stretching", "session", "warm-up", "flow"} else "note"
 
         title = str(props.get("title") or path.stem)
         lines = text.split("\n")
@@ -491,7 +496,17 @@ def build_site(content: Path, out: Path):
                 paragraph.append(s)
         flush()
 
-        if kind == "session":
+        # "By Chris Heria" on its own line: the creator, shown as "With" on the page
+        creator = str(props.get("creator") or "")
+        for s_ in note.sections:
+            for g in s_.groups:
+                for it in list(g.items):
+                    m_by = re.fullmatch(r"<?(?:By|Par|Di|Von)\s+(.+?)>?", re.sub(r"<[^>]+>", "", it.html).strip()) if it.kind == "text" else None
+                    if m_by and not creator:
+                        creator = html.unescape(m_by.group(1)).strip()
+                        g.items.remove(it)
+
+        if kind in ("session", "warm-up", "flow"):
             url = str(props.get("video") or "")
             yt = youtube(url)
             if not yt:   # no `video:` property: use the first video in the text
@@ -505,8 +520,8 @@ def build_site(content: Path, out: Path):
             if yt:
                 note.main = Item(kind="video", title=title, url=url, vid=yt[0], start=yt[1],
                                  minutes=as_int(props.get("duration")),
-                                 channel=str(props.get("creator") or channel(url) or ""), follow=True)
-            else:
+                                 channel=creator or channel(url) or "", follow=kind == "session")
+            elif kind == "session":
                 warnings.append(f"{rel}: session without a YouTube video")
 
         for s in note.sections:
@@ -575,6 +590,10 @@ def build_site(content: Path, out: Path):
     by_level = lambda n: (n.level or 9, fold(n.title))
     movements = sorted([n for n in notes if n.kind == "movement"], key=by_level)
     stretches = sorted([n for n in notes if n.kind == "stretching"], key=by_level)
+    by_length = lambda n: (n.main is None, (n.main.minutes if n.main else None) is None,
+                           (n.main.minutes if n.main else 0) or 0, fold(n.title))
+    warmups = sorted([n for n in notes if n.kind == "warm-up"], key=by_length)
+    flows = sorted([n for n in notes if n.kind == "flow"], key=by_length)
     sessions = [n.main for n in notes if n.kind == "session" and n.main]
     sessions += [i for n in notes if n.kind == "note" for i in n.items if i.follow and i.kind == "video"]
     sessions.sort(key=lambda i: (i.minutes is None, i.minutes or 0, fold(i.title)))
@@ -594,10 +613,10 @@ def build_site(content: Path, out: Path):
                                        ensure_ascii=False).replace("</", "<\\/"))
 
     (out / "index.html").write_text(env.get_template("index.html").render(
-        **common, root="", movements=movements, stretches=stretches, sessions=sessions, others=others, muscles=muscles,
+        **common, root="", movements=movements, stretches=stretches, warmups=warmups, flows=flows, sessions=sessions, others=others, muscles=muscles,
         muscle_count=muscle_count, video_count=len({i.vid for n in notes for i in n.videos})), encoding="utf-8")
     for n in notes:
-        pool = stretches if n.kind == "stretching" else movements
+        pool = {"stretching": stretches, "warm-up": warmups, "flow": flows}.get(n.kind, movements)
         related = [o for o in pool if o is not n and set(o.muscles) & set(n.muscles)
                    and o not in n.easier + n.harder][:4]
         (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
@@ -609,7 +628,7 @@ def build_site(content: Path, out: Path):
         shutil.copy2(src, out / dst)
     (out / ".nojekyll").write_text("")
 
-    print(f"Built {len(movements)} movements, {len(stretches)} stretches, {len(sessions)} sessions, {len(others)} other notes, "
+    print(f"Built {len(movements)} movements, {len(stretches)} stretches, {len(warmups)} warm-ups, {len(flows)} flows, {len(sessions)} sessions, {len(others)} other notes, "
           f"{len(media)} media files -> {out}")
     if held:
         print(f"  {held} notes marked publish: false were left out")

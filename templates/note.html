@@ -21,6 +21,8 @@
   <p class="crumbs">
     {% if note.kind == "movement" %}<a href="{{ root }}#mov-h" data-i18n="movement">Movement</a>
     {% elif note.kind == "stretching" %}<a href="{{ root }}#str-h" data-i18n="stretch">Stretch</a>
+    {% elif note.kind == "warm-up" %}<a href="{{ root }}#wu-h" data-i18n="warmup">Warm-up</a>
+    {% elif note.kind == "flow" %}<a href="{{ root }}#flow-h" data-i18n="flow">Flow</a>
     {% elif note.kind == "session" %}<a href="{{ root }}#follow-h" data-i18n="session">Follow-along workout</a>
     {% else %}<a href="{{ root }}" data-i18n="notes">Notes</a>{% endif %}
   </p>
