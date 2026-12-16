@@ -176,12 +176,10 @@
     filter();
   }
 
-  /* ---------- outline on the right: show it once past the header, mark the section being read ---------- */
+  /* ---------- outline on the left: mark the section being read ---------- */
   var outline = document.querySelector(".outline");
   function updateOutline() {
     if (!outline) return;
-    var head = document.querySelector(".masthead");
-    outline.classList.toggle("show", !head || head.getBoundingClientRect().bottom < 80);
     var links = outline.querySelectorAll("a[data-target]"), current = null;
     links.forEach(function (a) {
       var h = document.getElementById(a.getAttribute("data-target"));
