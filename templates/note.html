@@ -40,6 +40,10 @@
   <p class="note-meta" data-i18n="videos" data-n="{{ note.videos|length }}">{{ note.videos|length }} videos</p>
   {% endif %}
 
+  {% if note.kind != "note" %}
+  <p class="add-to-workout"><a class="builder-link" href="{{ root }}builder.html#add={{ note.slug }}"><span aria-hidden="true">＋</span> <span data-i18n="b_add_note">Add to a workout</span></a></p>
+  {% endif %}
+
   {% if note.main %}
   <div class="main-video">{{ video(note.main, root, big=true) }}
     <p class="video-meta"><a href="{{ note.main.url }}" target="_blank" rel="noopener" class="ext" data-i18n="on_youtube">Watch on YouTube</a></p>

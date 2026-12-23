@@ -14,6 +14,7 @@
     <div class="masthead-lower">
       <div class="masthead-intro">
         <p class="masthead-tagline" data-i18n="tagline">{{ tagline }}</p>
+        <a class="builder-link" href="{{ root }}builder.html"><span aria-hidden="true">＋</span> <span data-i18n="b_cta">Build a workout</span></a>
         <nav class="jump" aria-label="On this page" data-i18n-attr="aria-label:on_page">
           {%- set parts = [] %}
           {%- if sessions %}{% set _ = parts.append(("#follow-h", sessions|length, "n_sessions")) %}{% endif %}
@@ -52,6 +53,7 @@
       <li><a href="#{{ id }}" data-target="{{ id }}"><span data-i18n="{{ key }}">{{ text }}</span> <span class="outline-count">{{ n }}</span></a></li>
       {%- endfor %}
     </ol>
+    <a class="outline-builder" href="{{ root }}builder.html" data-i18n="b_cta">Build a workout</a>
   </nav>
   {% endif %}
   <div class="home-main">

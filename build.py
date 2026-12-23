@@ -113,13 +113,20 @@ HERE = Path(__file__).resolve().parent
 # --------------------------------------------------------------------------
 # Export (stdlib only): what may leave the vault
 # --------------------------------------------------------------------------
+# Same rules as the vault's shared export (learn/.github/scripts/export_notes.py),
+# so a local preview of the raw vault shows what the published site will show.
 def is_private(text: str) -> bool:
-    m = FRONT.match(text)
-    return bool(m and re.search(r"^publish:\s*['\"]?(false|no|off|0)['\"]?\s*$", m.group(1), re.M | re.I))
+    m = FRONT.match(text.lstrip("\ufeff"))
+    return bool(m and re.search(r"^(?:publish:\s*['\"]?(?:false|no|off|0)|draft:\s*['\"]?(?:true|yes|on|1))['\"]?\s*$",
+                                m.group(1), re.M | re.I))
 
 
 def hidden_path(rel: Path) -> bool:
-    return any(p.startswith(("_", ".")) for p in rel.parts[:-1]) or rel.name.startswith(".")
+    return any(p.startswith(("_", ".")) for p in rel.parts)
+
+
+def nfc_lower(name: str) -> str:
+    return unicodedata.normalize("NFC", name).lower()
 
 
 def publishable(notes_dir: Path) -> tuple[list[Path], list[Path], list[Path]]:
@@ -357,11 +364,12 @@ def build_site(content: Path, out: Path):
     files: dict[str, Path] = {}
     for p in sorted(content.rglob("*")):
         if p.is_file() and not hidden_path(p.relative_to(content)):
-            files.setdefault(p.name.lower(), p)
+            files.setdefault(nfc_lower(p.name), p)
     media: dict[Path, str] = {}
 
     def media_url(name: str):
-        p = files.get(Path(name.strip()).name.lower())
+        name = re.sub(r'\s+"[^"]*"\s*$', "", name.strip()).strip("<>")
+        p = files.get(nfc_lower(Path(name).name))
         if not p:
             return None
         if p not in media:
@@ -527,6 +535,22 @@ def build_site(content: Path, out: Path):
         for s in note.sections:
             s.groups = [g for g in s.groups if g.items]
         note.sections = [s for s in note.sections if s.groups]
+
+        prop_img = str(props.get("image") or "").strip().strip("\"'")
+        if prop_img:
+            prop_img = re.sub(r"^!?\[\[|(\|[^\]]*)?\]\]$", "", prop_img)
+            found = media_url(prop_img)
+            if found and found[1] in IMAGE_EXT and found[0] not in {i.url for i in note.items if i.kind == "image"}:
+                first = note.sections[0] if note.sections and not note.sections[0].title else None
+                if first is None:
+                    first = Section(title="")
+                    note.sections.insert(0, first)
+                if not first.groups:
+                    first.groups.append(Group(title=""))
+                first.groups[0].items.insert(0, Item(kind="image", url=found[0]))
+            elif not found:
+                warnings.append(f"{rel}: can't find image {prop_img}")
+
         for i in note.items + ([note.main] if note.main else []):
             i.note = note
         return note
@@ -621,6 +645,24 @@ def build_site(content: Path, out: Path):
                    and o not in n.easier + n.harder][:4]
         (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
             **common, root="../", note=n, related=related), encoding="utf-8")
+    # ---- workout builder: every movement, stretch, warm-up, flow and session, as data for the page
+    default_minutes = {"movement": 2, "stretching": 2}
+    library = []
+    for kind, group in (("warm-up", warmups), ("session", [n for n in notes if n.kind == "session"]),
+                        ("movement", movements), ("stretching", stretches), ("flow", flows)):
+        for n in sorted(group, key=lambda n: fold(n.title)):
+            vids, imgs = n.videos, n.images
+            thumb = vids[0].thumb if vids else (imgs[0].url if imgs else "")
+            mins = n.main.minutes if n.main and n.main.minutes else None
+            library.append({"id": n.slug, "t": n.title, "k": kind,
+                            "m": mins or default_minutes.get(kind, 5), "fixed": bool(mins),
+                            "th": thumb, "loc": bool(thumb and not vids),
+                            "mu": n.muscles, "by": n.main.channel if n.main else ""})
+    (out / "builder.html").write_text(env.get_template("builder.html").render(
+        **common, root="", library=json.dumps(library, ensure_ascii=False).replace("</", "<\\/"),
+        kinds=[k for k in ("warm-up", "session", "movement", "stretching", "flow") if any(i["k"] == k for i in library)]),
+        encoding="utf-8")
+
     (out / "404.html").write_text(env.get_template("404.html").render(
         **common, root=SITE_URL.rstrip("/") + "/"), encoding="utf-8")
     (out / "media").mkdir(exist_ok=True)
@@ -631,7 +673,7 @@ def build_site(content: Path, out: Path):
     print(f"Built {len(movements)} movements, {len(stretches)} stretches, {len(warmups)} warm-ups, {len(flows)} flows, {len(sessions)} sessions, {len(others)} other notes, "
           f"{len(media)} media files -> {out}")
     if held:
-        print(f"  {held} notes marked publish: false were left out")
+        print(f"  {held} notes marked publish: false or draft: true were left out")
     for n in notes:
         if not n.sections and not n.main:
             print(f"  empty, still listed: {n.rel}")

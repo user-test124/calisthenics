@@ -3,6 +3,7 @@
   "use strict";
   var STRINGS = {
     en: {
+      b_title: "Build a workout", b_intro: "Drag movements, stretches and videos onto the timeline. The page address keeps your workout, so you can share it.", b_total: "Total", b_copy: "Copy link", b_copied: "Link copied", b_clear: "Clear", b_timeline: "Timeline", b_empty: "Drop something here to start, or press + on any card below.", b_less: "1 step less", b_more: "1 step more", b_earlier: "Move earlier", b_later: "Move later", b_open: "Open", b_remove: "Remove", b_hint: "Drag blocks to reorder them, or drag one out of the timeline to remove it. On a phone: press and hold, then drag.", b_library: "Library", b_add: "Add to the workout", b_rest: "Rest", b_cta: "Build a workout", b_add_note: "Add to a workout",
       warmups: "Warm-up", warmup: "Warm-up", flows: "Flow", flow: "Flow", n_warmups: "warm-ups", n_warmups_one: "warm-up", n_flows: "flows", n_flows_one: "flow", n_sessions: "follow-along workouts", n_sessions_one: "follow-along workout", n_movements: "movements", n_movements_one: "movement", n_stretches: "stretches", n_stretches_one: "stretch", on_page: "On this page", movements: "Movements", stretches: "Stretching", stretch: "Stretch", notes: "Notes", movement: "Movement", session: "Follow-along workout", body_part: "Body part", level_label: "Level", level_1: "Beginner", level_2: "Intermediate", level_3: "Advanced", creator: "With", works: "Works", equipment: "Equipment", on_youtube: "Watch on YouTube", easier: "Easier", harder: "Harder", this_one: "This one", related: "Works the same muscles", progression: "Progression",
       skip: "Skip to content", footer: "Notes from the bar, the rings and the floor.", language: "Language",
       search_label: "Search notes and videos", search_ph: "Search {n} videos", categories: "Categories", all: "All",
@@ -14,6 +15,7 @@
       nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
     },
     fr: {
+      b_title: "Composer une séance", b_intro: "Glisse des mouvements, des étirements et des vidéos sur la timeline. L’adresse de la page garde ta séance : il suffit de la partager.", b_total: "Total", b_copy: "Copier le lien", b_copied: "Lien copié", b_clear: "Tout effacer", b_timeline: "Timeline", b_empty: "Dépose un élément ici pour commencer, ou appuie sur + sur une carte en dessous.", b_less: "Un cran de moins", b_more: "Un cran de plus", b_earlier: "Avancer", b_later: "Reculer", b_open: "Ouvrir", b_remove: "Retirer", b_hint: "Glisse les blocs pour les réordonner, ou sors-en un de la timeline pour le retirer. Sur téléphone : appui long, puis glisse.", b_library: "Bibliothèque", b_add: "Ajouter à la séance", b_rest: "Repos", b_cta: "Composer une séance", b_add_note: "Ajouter à une séance",
       warmups: "Échauffement", warmup: "Échauffement", flows: "Flow", flow: "Flow", n_warmups: "échauffements", n_warmups_one: "échauffement", n_flows: "flows", n_flows_one: "flow", n_sessions: "séances à suivre", n_sessions_one: "séance à suivre", n_movements: "mouvements", n_movements_one: "mouvement", n_stretches: "étirements", n_stretches_one: "étirement", on_page: "Sur cette page", movements: "Mouvements", stretches: "Étirements", stretch: "Étirement", notes: "Notes", movement: "Mouvement", session: "Séance à suivre", body_part: "Partie du corps", level_label: "Niveau", level_1: "Débutant", level_2: "Intermédiaire", level_3: "Avancé", creator: "Avec", works: "Travaille", equipment: "Matériel", on_youtube: "Voir sur YouTube", easier: "Plus facile", harder: "Plus dur", this_one: "Celui-ci", related: "Travaille les mêmes muscles", progression: "Progression",
       skip: "Aller au contenu", footer: "Notes de barre, d’anneaux et de sol.", language: "Langue",
       search_label: "Chercher dans les notes et les vidéos", search_ph: "Chercher parmi {n} vidéos", categories: "Catégories", all: "Tout",
@@ -25,6 +27,7 @@
       nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
     },
     it: {
+      b_title: "Componi un allenamento", b_intro: "Trascina movimenti, allungamenti e video sulla timeline. L’indirizzo della pagina conserva l’allenamento, così puoi condividerlo.", b_total: "Totale", b_copy: "Copia il link", b_copied: "Link copiato", b_clear: "Svuota", b_timeline: "Timeline", b_empty: "Trascina qui un elemento per iniziare, o premi + su una scheda qui sotto.", b_less: "Un passo in meno", b_more: "Un passo in più", b_earlier: "Sposta prima", b_later: "Sposta dopo", b_open: "Apri", b_remove: "Togli", b_hint: "Trascina i blocchi per riordinarli, o portane uno fuori dalla timeline per toglierlo. Sul telefono: tieni premuto, poi trascina.", b_library: "Libreria", b_add: "Aggiungi all’allenamento", b_rest: "Pausa", b_cta: "Componi un allenamento", b_add_note: "Aggiungi a un allenamento",
       warmups: "Riscaldamento", warmup: "Riscaldamento", flows: "Flow", flow: "Flow", n_warmups: "riscaldamenti", n_warmups_one: "riscaldamento", n_flows: "flow", n_flows_one: "flow", n_sessions: "allenamenti da seguire", n_sessions_one: "allenamento da seguire", n_movements: "movimenti", n_movements_one: "movimento", n_stretches: "allungamenti", n_stretches_one: "allungamento", on_page: "In questa pagina", movements: "Movimenti", stretches: "Allungamento", stretch: "Allungamento", notes: "Note", movement: "Movimento", session: "Allenamento da seguire", body_part: "Parte del corpo", level_label: "Livello", level_1: "Principiante", level_2: "Intermedio", level_3: "Avanzato", creator: "Con", works: "Lavora", equipment: "Attrezzi", on_youtube: "Guarda su YouTube", easier: "Più facile", harder: "Più difficile", this_one: "Questo", related: "Lavora gli stessi muscoli", progression: "Progressione",
       skip: "Vai al contenuto", footer: "Appunti di sbarra, anelli e pavimento.", language: "Lingua",
       search_label: "Cerca tra note e video", search_ph: "Cerca tra {n} video", categories: "Categorie", all: "Tutto",
@@ -36,6 +39,7 @@
       nf_title: "Questa pagina non è nel quaderno", nf_text: "Forse la nota è stata rinominata.", nf_link: "Vedi tutte le note"
     },
     de: {
+      b_title: "Workout zusammenstellen", b_intro: "Zieh Übungen, Dehnungen und Videos auf die Timeline. Die Adresse der Seite speichert dein Workout, so kannst du es teilen.", b_total: "Gesamt", b_copy: "Link kopieren", b_copied: "Link kopiert", b_clear: "Leeren", b_timeline: "Timeline", b_empty: "Leg hier etwas ab, um anzufangen, oder tippe unten auf + bei einer Karte.", b_less: "Einen Schritt weniger", b_more: "Einen Schritt mehr", b_earlier: "Nach vorne", b_later: "Nach hinten", b_open: "Öffnen", b_remove: "Entfernen", b_hint: "Zieh Blöcke, um sie umzusortieren, oder zieh einen aus der Timeline, um ihn zu entfernen. Am Handy: gedrückt halten, dann ziehen.", b_library: "Bibliothek", b_add: "Zum Workout hinzufügen", b_rest: "Pause", b_cta: "Workout zusammenstellen", b_add_note: "Zu einem Workout hinzufügen",
       warmups: "Aufwärmen", warmup: "Aufwärmen", flows: "Flow", flow: "Flow", n_warmups: "Aufwärmprogramme", n_warmups_one: "Aufwärmprogramm", n_flows: "Flows", n_flows_one: "Flow", n_sessions: "Workouts zum Mitmachen", n_sessions_one: "Workout zum Mitmachen", n_movements: "Übungen", n_movements_one: "Übung", n_stretches: "Dehnübungen", n_stretches_one: "Dehnübung", on_page: "Auf dieser Seite", movements: "Übungen", stretches: "Dehnen", stretch: "Dehnübung", notes: "Notizen", movement: "Übung", session: "Workout zum Mitmachen", body_part: "Körperpartie", level_label: "Niveau", level_1: "Anfänger", level_2: "Fortgeschritten", level_3: "Profi", creator: "Mit", works: "Trainiert", equipment: "Ausrüstung", on_youtube: "Auf YouTube ansehen", easier: "Leichter", harder: "Schwerer", this_one: "Diese", related: "Trainiert dieselben Muskeln", progression: "Progression",
       skip: "Zum Inhalt springen", footer: "Notizen von der Stange, den Ringen und dem Boden.", language: "Sprache",
       search_label: "Notizen und Videos durchsuchen", search_ph: "{n} Videos durchsuchen", categories: "Kategorien", all: "Alle",
@@ -88,12 +92,15 @@
     root.classList.remove("i18n-pending");
   }
 
+  window.mbT = function (key) { var d = STRINGS[lang] || STRINGS.en; return d[key] || STRINGS.en[key] || key; };
+
   document.addEventListener("click", function (e) {
     var b = e.target.closest(".lang-switch button");
     if (!b) return;
     lang = b.getAttribute("data-lang");
     try { localStorage.setItem("lang", lang); } catch (err) {}
     apply();
+    try { document.dispatchEvent(new CustomEvent("mb:lang")); } catch (err) {}
     filter();
   });
 

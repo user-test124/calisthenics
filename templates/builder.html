@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_parts.html" import sun_mark, lang_switch with context %}
+{% block title %}Workout builder · {{ site_title }}{% endblock %}
+{% block description %}Put movements, stretches and follow-along videos on a timeline and share the workout.{% endblock %}
+{% block body_class %}builder-page{% endblock %}
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ root }}">{{ sun_mark() }}{{ site_title }}</a>
+    {{ lang_switch() }}
+  </div>
+</header>
+{% endblock %}
+
+{% block main %}
+<div class="wrap builder">
+  <div class="builder-head">
+    <div>
+      <h1 class="note-title" data-i18n="b_title">Build a workout</h1>
+      <p class="lede" data-i18n="b_intro">Drag movements, stretches and videos onto the timeline. The page address keeps your workout, so you can share it.</p>
+    </div>
+    <div class="builder-actions">
+      <p class="b-total"><span data-i18n="b_total">Total</span> <b id="b-total">0 min</b></p>
+      <button type="button" class="btn btn-rest" id="b-rest"><span aria-hidden="true">+</span> <span data-i18n="b_rest">Rest</span></button>
+      <button type="button" class="btn btn-main" id="b-share" data-i18n="b_copy">Copy link</button>
+      <button type="button" class="btn" id="b-clear" data-i18n="b_clear">Clear</button>
+    </div>
+  </div>
+
+  <section class="timeline-wrap" aria-labelledby="tl-h">
+    <h2 id="tl-h" class="visually-hidden" data-i18n="b_timeline">Timeline</h2>
+    <div class="timeline" id="timeline">
+      <div class="tl-track" id="track" aria-live="polite">
+        <p class="tl-empty" id="tl-empty" data-i18n="b_empty">Drop something here to start, or press + on any card below.</p>
+      </div>
+      <div class="tl-ruler" id="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="inspector" id="inspector" hidden>
+      <span class="insp-title" id="insp-title"></span>
+      <span class="insp-time">
+        <button type="button" class="btn btn-icon" id="insp-minus" aria-label="1 minute less" data-i18n-attr="aria-label:b_less">−</button>
+        <b id="insp-min"></b>
+        <button type="button" class="btn btn-icon" id="insp-plus" aria-label="1 minute more" data-i18n-attr="aria-label:b_more">+</button>
+      </span>
+      <button type="button" class="btn btn-icon" id="insp-left" aria-label="Move earlier" data-i18n-attr="aria-label:b_earlier">←</button>
+      <button type="button" class="btn btn-icon" id="insp-right" aria-label="Move later" data-i18n-attr="aria-label:b_later">→</button>
+      <a class="btn" id="insp-open" href="#" data-i18n="b_open">Open</a>
+      <button type="button" class="btn" id="insp-remove" data-i18n="b_remove">Remove</button>
+    </div>
+    <p class="tl-hint" data-i18n="b_hint">Drag blocks to reorder them, or drag one out of the timeline to remove it. On a phone: press and hold, then drag.</p>
+  </section>
+
+  <section class="library" aria-labelledby="lib-h">
+    <div class="section-head">
+      <h2 id="lib-h" class="section-title" data-i18n="b_library">Library</h2>
+      <input id="lib-q" class="lib-search" type="search" placeholder="Search" data-i18n-attr="placeholder:search_label" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="chips lib-kinds" role="group" aria-label="Type">
+      <button class="chip" data-kind="" aria-pressed="true" data-i18n="all">All</button>
+      {%- set kind_keys = {"warm-up": ("warmups", "Warm-up"), "session": ("follow", "Follow-along workouts"), "movement": ("movements", "Movements"), "stretching": ("stretches", "Stretching"), "flow": ("flows", "Flow")} %}
+      {%- for k in kinds %}
+      <button class="chip kind-{{ k }}" data-kind="{{ k }}" aria-pressed="false"><i class="kind-dot" aria-hidden="true"></i><span data-i18n="{{ kind_keys[k][0] }}">{{ kind_keys[k][1] }}</span></button>
+      {%- endfor %}
+    </div>
+    <div class="lib-grid" id="lib"></div>
+  </section>
+</div>
+<script id="library" type="application/json">{{ library|safe }}</script>
+<script src="{{ root }}static/builder.js?v={{ asset_version }}" defer></script>
+{% endblock %}
