@@ -11,6 +11,8 @@
   LIB.unshift({ id: "rest", t: "Rest", k: "rest", m: 1, th: "", mu: [], by: "" });
   var byId = {};
   LIB.forEach(function (i) { byId[i.id] = i; });
+  // links made before notes had ids used their names: still understood
+  LIB.forEach(function (i) { if (i.a && !byId[i.a]) byId[i.a] = i; });
 
   var PPM = 44;                 // pixels per minute on the timeline
   var MAX_MIN = 180;

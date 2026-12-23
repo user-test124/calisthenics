@@ -21,18 +21,18 @@ Notes without `type:` are shown as they are written: headings become sections,
 "Difficulty N" headings show as levels, list items with a YouTube link become
 video cards, and "Follow-along" sections feed the home page's workout list.
 
-Keeping notes off the public site: `publish: false` in a note, or a folder
-whose name starts with "_" (e.g. _private/, _archive/). The `export` command
-applies these rules before anything is pushed to the public repo.
+Keeping notes off the public site: `publish: false` or `draft: true` in a note,
+or a file or folder whose name starts with "_" (e.g. _private/, _idea.md).
+The vault's own sync (learn/.github/scripts/export_notes.py) applies these rules
+before anything reaches content/; this build applies them again, so a preview of
+the raw vault shows what the published site will show.
 
 Usage:
     python build.py                                  # reads ./content, writes ./_site
     python build.py --content path/to/notes --serve
-    python build.py export <notes_dir> <dest_dir>    # stdlib only, used by CI
 """
 from __future__ import annotations
 
-import os
 import re
 import shutil
 import sys
@@ -108,10 +108,11 @@ FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?", re.S)
 SKIP_LINK_WORDS = {"source", "link", "lien", "video", "vidéo", ""}
 
 HERE = Path(__file__).resolve().parent
+ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{2,39}")
 
 
 # --------------------------------------------------------------------------
-# Export (stdlib only): what may leave the vault
+# What stays private
 # --------------------------------------------------------------------------
 # Same rules as the vault's shared export (learn/.github/scripts/export_notes.py),
 # so a local preview of the raw vault shows what the published site will show.
@@ -129,50 +130,9 @@ def nfc_lower(name: str) -> str:
     return unicodedata.normalize("NFC", name).lower()
 
 
-def publishable(notes_dir: Path) -> tuple[list[Path], list[Path], list[Path]]:
-    """(notes to publish, media they embed, notes held back)."""
-    notes_dir = notes_dir.resolve()
-    files: dict[str, Path] = {}
-    for p in sorted(notes_dir.rglob("*")):
-        if p.is_file() and not hidden_path(p.relative_to(notes_dir)):
-            files.setdefault(p.name.lower(), p)
-    keep, held = [], []
-    for p in sorted(notes_dir.rglob("*.md")):
-        rel = p.relative_to(notes_dir)
-        text = p.read_text(encoding="utf-8", errors="replace")
-        (held if hidden_path(rel) or is_private(text) else keep).append(p)
-    media: dict[Path, None] = {}
-    for p in keep:
-        text = p.read_text(encoding="utf-8", errors="replace")
-        for name in EMBED.findall(text) + [unquote_path(n) for n in MD_EMBED.findall(text)]:
-            f = files.get(Path(name.strip()).name.lower())
-            if f and f.suffix.lower() != ".md":
-                media[f] = None
-    return keep, list(media), held
-
-
 def unquote_path(s: str) -> str:
     from urllib.parse import unquote
     return unquote(s.split()[0] if s.strip() else s)
-
-
-def export(notes_dir: Path, dest: Path, list_only: bool = False) -> None:
-    notes_dir = notes_dir.resolve()
-    keep, media, held = publishable(notes_dir)
-    if list_only:                         # paths of the media, for `git lfs pull --include`
-        for f in media:
-            print(os.path.relpath(f, Path.cwd()))
-        return
-    if dest.exists():
-        shutil.rmtree(dest)
-    dest.mkdir(parents=True)
-    for f in keep + media:
-        target = dest / f.relative_to(notes_dir)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(f, target)
-    print(f"Exported {len(keep)} notes and {len(media)} media files.", file=sys.stderr)
-    for f in held:
-        print(f"  kept private: {f.relative_to(notes_dir)}", file=sys.stderr)
 
 
 # --------------------------------------------------------------------------
@@ -566,14 +526,35 @@ def build_site(content: Path, out: Path):
             held += 1
             continue
         notes.append(read_note(p))
+    # Addresses: a note's `id:` (made by the template, never changes) names its page,
+    # so renaming a note doesn't break links. Without an id, the address follows the name.
     used: set[str] = set()
-    for n in notes:
-        base = slugify(n.title)
+
+    def unique(base: str) -> str:
         slug, k = base, 2
         while slug in used:
             slug, k = f"{base}-{k}", k + 1
         used.add(slug)
-        n.slug = slug
+        return slug
+
+    for n in notes:
+        nid = str(n.props.get("id") or "").strip().strip("'\"")
+        n.slug = None
+        if nid and ID_RE.fullmatch(nid) and nid not in used:
+            used.add(nid)
+            n.slug = nid
+        elif nid:
+            why = "is used by another note too" if nid in used else "has characters an address can't use"
+            warnings.append(f"{n.rel}: id {nid} {why}; its address follows its name instead")
+        elif n.kind != "note":
+            warnings.append(f"{n.rel}: no id yet, so its address follows its name")
+    for n in notes:
+        if n.slug is None:
+            n.slug = unique(slugify(n.title))
+    # the old, name-based address of a note with an id still works: it redirects
+    for n in notes:
+        alias = slugify(n.title)
+        n.alias = unique(alias) if n.slug != alias and alias not in used else None
     by_title = {fold(n.path.stem): n for n in notes} | {fold(n.title): n for n in notes}
 
     def find(ref) -> Note | None:
@@ -629,7 +610,7 @@ def build_site(content: Path, out: Path):
             muscle_count[m] = muscle_count.get(m, 0) + 1
     muscles = sorted(muscle_count, key=lambda m: (-muscle_count[m], m))
     keys = set(muscles) | {e for n in notes for e in n.equipment} | {"_"}
-    labels = {k: {l: label(k, l) for l in LANGUAGES} for k in keys}
+    labels = {k: {l: label(k, l) for l in LANGUAGES} for k in sorted(keys)}
 
     common = dict(site_title=SITE_TITLE, tagline=SITE_TAGLINE[LANGUAGES[0]], languages=LANGUAGES,
                   lang=LANGUAGES[0], site_url=SITE_URL, asset_version=asset_version, label=label,
@@ -643,6 +624,14 @@ def build_site(content: Path, out: Path):
         pool = {"stretching": stretches, "warm-up": warmups, "flow": flows}.get(n.kind, movements)
         related = [o for o in pool if o is not n and set(o.muscles) & set(n.muscles)
                    and o not in n.easier + n.harder][:4]
+        if n.alias:
+            to = html.escape(n.slug + ".html")
+            (out / "notes" / f"{n.alias}.html").write_text(
+                f'<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(n.title)}</title>'
+                f'<link rel="canonical" href="{to}"><meta name="robots" content="noindex">'
+                f'<meta http-equiv="refresh" content="0; url={to}">'
+                f'<script>location.replace("{to}" + location.hash)</script></head>'
+                f'<body><a href="{to}">{html.escape(n.title)}</a></body></html>\n', encoding="utf-8")
         (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
             **common, root="../", note=n, related=related), encoding="utf-8")
     # ---- workout builder: every movement, stretch, warm-up, flow and session, as data for the page
@@ -654,7 +643,7 @@ def build_site(content: Path, out: Path):
             vids, imgs = n.videos, n.images
             thumb = vids[0].thumb if vids else (imgs[0].url if imgs else "")
             mins = n.main.minutes if n.main and n.main.minutes else None
-            library.append({"id": n.slug, "t": n.title, "k": kind,
+            library.append({"id": n.slug, "a": n.alias or "", "t": n.title, "k": kind,
                             "m": mins or default_minutes.get(kind, 5), "fixed": bool(mins),
                             "th": thumb, "loc": bool(thumb and not vids),
                             "mu": n.muscles, "by": n.main.channel if n.main else ""})
@@ -682,13 +671,6 @@ def build_site(content: Path, out: Path):
 
 
 def main() -> None:
-    if len(sys.argv) > 1 and sys.argv[1] == "export":
-        args = [a for a in sys.argv[2:] if a != "--list-media"]
-        if len(args) < 1:
-            sys.exit("usage: build.py export <notes_dir> <dest_dir> | build.py export <notes_dir> --list-media")
-        export(Path(args[0]), Path(args[1]) if len(args) > 1 else Path("."), list_only="--list-media" in sys.argv)
-        return
-
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--content", type=Path, default=HERE / "content")
