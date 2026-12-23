@@ -1,4 +1,5 @@
 ---
+id: 261209222017
 type: session
 duration:
 muscles: [core, abs, skills]

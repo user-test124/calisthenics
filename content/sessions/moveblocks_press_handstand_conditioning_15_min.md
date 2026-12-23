@@ -1,4 +1,5 @@
 ---
+id: 261209222011
 type: session
 duration: 15
 muscles: [shoulders, core, skills]
