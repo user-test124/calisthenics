@@ -14,7 +14,7 @@ Side plank with the top leg resting on a bench or chair, bottom leg free. Works 
 
 You can make it dynamic as shown in the image for a harder workout. 
 
-![[copenhagen-plank.jpg]]
+![[copenhagen_plank.jpg]]
 ## Videos
 - 
 
