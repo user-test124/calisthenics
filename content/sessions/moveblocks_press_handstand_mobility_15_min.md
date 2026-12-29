@@ -1,6 +1,7 @@
 ---
 id: 261209222012
 type: session
+focus: "[[handstand_press|Handstand Press]]"
 duration: 15
 muscles:
   - shoulders

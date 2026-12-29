@@ -1,6 +1,7 @@
 ---
 id: 261211185029
 type: session
+focus: "[[middle_split|Middle Split]]"
 duration: 
 muscles: [legs]
 level: 

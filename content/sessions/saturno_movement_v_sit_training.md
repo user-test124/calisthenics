@@ -1,6 +1,7 @@
 ---
 id: 261209222018
 type: session
+focus: "[[v_sit|V-Sit]]"
 duration:
 muscles: [core, abs]
 level:

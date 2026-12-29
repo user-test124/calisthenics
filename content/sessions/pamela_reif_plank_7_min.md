@@ -1,6 +1,7 @@
 ---
 id: 261209222015
 type: session
+focus: "[[plank|Plank]]"
 duration: 7
 muscles: [core]
 level:
