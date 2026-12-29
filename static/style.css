@@ -516,3 +516,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 @media (prefers-reduced-motion: no-preference) {
   .muscle-map .bm-j.on circle, .note-map .bm-j.on circle { animation: bm-pulse 2.4s ease-in-out infinite; }
 }
+
+.tag-focus { text-decoration: none; background: var(--ink); color: #FFF6EC; font-weight: 700; }
+.tag-focus:hover { background: var(--band-deep); color: #fff; }
+.tag-focus::before { content: "◎ "; }

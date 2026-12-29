@@ -588,6 +588,16 @@ def build_site(content: Path, out: Path):
                                                  else [n.props.get("easier")])) if x]
         n.harder = [x for x in (find(r) for r in (n.props.get("harder") if isinstance(n.props.get("harder"), list)
                                                  else [n.props.get("harder")])) if x]
+        n.focused_by = []
+    # `focus: "[[handstand_press]]"` on a video: the movement, stretch… it is mainly about.
+    # That note then lists every video focused on it.
+    for n in notes:
+        f = n.props.get("focus")
+        n.focus = [x for x in (find(r) for r in (f if isinstance(f, list) else [f])) if x and x is not n]
+        for target in n.focus:
+            target.focused_by.append(n)
+    for n in notes:
+        n.focused_by.sort(key=lambda o: (o.main.minutes if o.main and o.main.minutes else 999, fold(o.title)))
 
     # ---- write -------------------------------------------------------------
     if out.exists():

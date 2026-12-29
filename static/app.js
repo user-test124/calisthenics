@@ -3,6 +3,7 @@
   "use strict";
   var STRINGS = {
     en: {
+      focus_label: "Focus", focus_list: "Videos focused on it",
       j_map_hint: "Click another joint on the body to see what mobilises it.",
       joints_label: "Joints", joints_title: "Joints",
       mob_title: "Mobility", n_mob: "mobility drills", n_mob_one: "mobility drill",
@@ -19,6 +20,7 @@
       nf_title: "This page isn’t in the notebook", nf_text: "The note may have been renamed.", nf_link: "See all notes"
     },
     fr: {
+      focus_label: "Objectif", focus_list: "Vidéos centrées dessus",
       j_map_hint: "Clique sur une autre articulation pour voir ce qui la mobilise.",
       joints_label: "Articulations", joints_title: "Articulations",
       mob_title: "Mobilité", n_mob: "exercices de mobilité", n_mob_one: "exercice de mobilité",
@@ -35,6 +37,7 @@
       nf_title: "Cette page n’est pas dans le carnet", nf_text: "La note a peut-être été renommée.", nf_link: "Voir toutes les notes"
     },
     it: {
+      focus_label: "Obiettivo", focus_list: "Video dedicati",
       j_map_hint: "Clicca un’altra articolazione per vedere cosa la mobilizza.",
       joints_label: "Articolazioni", joints_title: "Articolazioni",
       mob_title: "Mobilità", n_mob: "esercizi di mobilità", n_mob_one: "esercizio di mobilità",
@@ -51,6 +54,7 @@
       nf_title: "Questa pagina non è nel quaderno", nf_text: "Forse la nota è stata rinominata.", nf_link: "Vedi tutte le note"
     },
     de: {
+      focus_label: "Schwerpunkt", focus_list: "Videos dazu",
       j_map_hint: "Klick auf ein anderes Gelenk, um zu sehen, was es mobilisiert.",
       joints_label: "Gelenke", joints_title: "Gelenke",
       mob_title: "Mobilität", n_mob: "Mobilitätsübungen", n_mob_one: "Mobilitätsübung",
