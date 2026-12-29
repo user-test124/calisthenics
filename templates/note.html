@@ -28,6 +28,11 @@
   </p>
   <h1 class="note-title">{{ note.title }}</h1>
 
+  {% set mapped = note.muscles|map("lower")|select("in", muscle_pages)|list %}
+  {% if note.kind != "note" and mapped and (mapped|map("lower")|list) %}
+  {% set map_regions = [] %}{% for m in mapped %}{% for r in regions_for(m) %}{% set _ = map_regions.append(r) %}{% endfor %}{% endfor %}
+  {% if map_regions %}<div class="note-map">{{ body_map(mapped, root, "small")|safe }}</div>{% endif %}
+  {% endif %}
   {% if note.kind != "note" %}
   <dl class="facts">
     {% if note.level %}<div><dt data-i18n="level_label">Level</dt><dd>{{ pips(note.level) }} <span data-i18n="level_{{ [note.level, 3]|min }}">{{ note.level }}</span></dd></div>{% endif %}
@@ -64,11 +69,11 @@
     {% endif %}
     {% for g in s.groups %}
       {% if g.title %}<h3 class="group-title">{{ g.title }}</h3>{% endif %}
-      {% set photos = g.items|selectattr("kind", "equalto", "image")|list %}
+      {% set photos = g.items|selectattr("kind", "in", ["image", "clip"])|list %}
       {% set paras = g.items|selectattr("para")|selectattr("kind", "equalto", "text")|list %}
       {% set bullets = g.items|rejectattr("para")|selectattr("kind", "equalto", "text")|list %}
       {% set cards = g.items|selectattr("kind", "in", ["video", "link"])|list %}
-      {% if photos %}<div class="photos">{% for ph in photos %}<figure class="photo-figure"><a href="{{ root }}{{ ph.url }}" target="_blank" rel="noopener"><img src="{{ root }}{{ ph.url }}" alt="{{ note.title }}" loading="lazy"></a></figure>{% endfor %}</div>{% endif %}
+      {% if photos %}<div class="photos">{% for ph in photos %}<figure class="photo-figure">{% if ph.kind == "clip" %}<video src="{{ root }}{{ ph.url }}" autoplay muted loop playsinline preload="metadata"></video>{% else %}<a href="{{ root }}{{ ph.url }}" target="_blank" rel="noopener"><img src="{{ root }}{{ ph.url }}" alt="{{ note.title }}" loading="lazy"></a>{% endif %}</figure>{% endfor %}</div>{% endif %}
       {% for p in paras %}<p class="lede">{{ p.html|resolve(root)|safe }}</p>{% endfor %}
       {% if bullets %}<ul class="tips">{% for t in bullets %}<li>{{ t.html|resolve(root)|safe }}</li>{% endfor %}</ul>{% endif %}
       {% if cards %}<div class="videos">{% for i in cards %}{{ item(i, root) }}{% endfor %}</div>{% endif %}

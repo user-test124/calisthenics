@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_parts.html" import sun_mark, lang_switch with context %}
+{% block title %}Muscles · {{ site_title }}{% endblock %}
+{% block body_class %}muscles-page{% endblock %}
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ root }}">{{ sun_mark() }}{{ site_title }}</a>
+    {{ lang_switch() }}
+  </div>
+</header>
+{% endblock %}
+
+{% block main %}
+<div class="wrap muscle">
+  <div class="muscle-head">
+    <div class="muscle-text">
+      <h1 class="note-title" data-i18n="muscles_title">Muscles</h1>
+      <p class="lede" data-i18n="m_intro">Pick a muscle on the body, or in the list, to see every movement, stretch and workout that works it.</p>
+      <ul class="muscle-list">
+        {%- for m in muscle_list %}
+        <li><a href="{{ muscle_pages[m] }}.html"{% if regions_for(m) %} data-regions="{{ regions_for(m)|join(' ') }}"{% endif %}><span data-label="{{ m }}">{{ label(m) }}</span> <span class="count">{{ muscle_count.get(m, 0) }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <div class="muscle-map">{{ body_map([], root, "index")|safe }}</div>
+  </div>
+</div>
+<script>
+  /* hovering a muscle in the list lights it up on the body */
+  document.querySelectorAll(".muscle-list a[data-regions]").forEach(function (a) {
+    var regions = a.dataset.regions.split(" ");
+    var mark = function (on) {
+      regions.forEach(function (r) {
+        document.querySelectorAll('.bodymap [data-region="' + r + '"]').forEach(function (p) { p.classList.toggle("on", on); });
+      });
+    };
+    a.addEventListener("mouseenter", function () { mark(true); });
+    a.addEventListener("mouseleave", function () { mark(false); });
+    a.addEventListener("focus", function () { mark(true); });
+    a.addEventListener("blur", function () { mark(false); });
+  });
+</script>
+{% endblock %}

@@ -471,3 +471,38 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .tl-block.narrow .tl-name { display: none; }
 .tl-block.narrow .tl-min { font-size: 0.62rem; text-align: center; }
 .tl-block.tiny .tl-min { writing-mode: vertical-rl; transform: rotate(180deg); margin: auto 0; }
+
+/* ---------- Body map and muscle pages ---------- */
+.bodymap { display: block; width: 100%; height: auto; }
+.bm-body { fill: #F8EADC; stroke: #C2A68D; stroke-width: 1.3; stroke-linejoin: round; }
+.bm-m { fill: #EDD8C4; stroke: #CFB49B; stroke-width: .8; stroke-linejoin: round; transition: fill .15s ease; }
+.bodymap a .bm-m { cursor: pointer; }
+.bodymap a:hover .bm-m, .bodymap a:focus .bm-m { fill: #F4A36F; }
+.bm-m.on { fill: #D7263D; stroke: #9E1426; }
+.bodymap a:hover .bm-m.on { fill: #E8434F; }
+.bm-line { fill: none; stroke: #CFB49B; stroke-width: .8; }
+.bm-label { font: 600 12px var(--sans); fill: var(--ink-soft); letter-spacing: .04em; }
+@media (prefers-reduced-motion: no-preference) {
+  .muscle-map .bm-m.on, .note-map .bm-m.on { animation: bm-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes bm-pulse { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: .55; } }
+
+.muscle-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: start; margin-top: 0.4rem; }
+.muscle-map { position: sticky; top: 1rem; padding: 1rem 1rem 0.4rem; border-radius: 16px; background: var(--panel); border: 1px solid var(--rule); }
+.map-hint { margin: 0.2rem 0 0.4rem; font-size: var(--step--1); color: var(--ink-soft); text-align: center; }
+.illustration { margin: 1.4rem 0 1rem; max-width: 40rem; }
+.illustration video, .illustration img { width: 100%; border-radius: var(--radius); background: #000; display: block; }
+.muscle-list { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.4rem 1rem; }
+.muscle-list a { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 700; }
+.muscle-list a:hover, .muscle-list a:focus { border-color: var(--band); color: var(--band-deep); }
+.muscle-list .count { font-weight: 400; }
+.photo-figure video { width: 100%; border-radius: var(--radius); background: #000; display: block; }
+.note-map { float: right; width: min(42%, 15rem); margin: 0 0 1rem 1.5rem; padding: 0.6rem 0.6rem 0.2rem; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); }
+.note-map .bm-label { font-size: 15px; }
+.masthead-links { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
+.outline-muscles::before { content: "◉ "; }
+@media (max-width: 760px) {
+  .muscle-head { grid-template-columns: 1fr; }
+  .muscle-map { position: static; max-width: 26rem; }
+  .note-map { float: none; width: 100%; max-width: 20rem; margin: 1rem 0; }
+}

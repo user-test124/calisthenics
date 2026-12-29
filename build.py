@@ -304,6 +304,10 @@ def build_site(content: Path, out: Path):
             return [i for i in self.items if i.kind == "image"]
 
         @property
+        def clips(self) -> list:
+            return [i for i in self.items if i.kind == "clip"]
+
+        @property
         def videos(self) -> list:
             return ([self.main] if self.main else []) + [i for i in self.items if i.kind == "video"]
 
@@ -375,6 +379,8 @@ def build_site(content: Path, out: Path):
             found = media_url(unquote_path(alone.group(1)))
             if found and found[1] in IMAGE_EXT:
                 return Item(kind="image", url=found[0], follow=follow)
+            if found and found[1] in VIDEO_EXT:      # a short clip: plays on a loop, like an animation
+                return Item(kind="clip", url=found[0], follow=follow)
         if not urls or EMBED.search(text) or (para and len(bare.split()) > 12):
             return Item(kind="text", html=inline_html(text, where), para=para, follow=follow)
         url = urls[0].rstrip(".,;")
@@ -407,7 +413,7 @@ def build_site(content: Path, out: Path):
             text = text[m.end():]
         props = {str(k).lower(): v for k, v in props.items()}
         kind = str(props.get("type") or "").strip().lower()
-        kind = kind if kind in {"movement", "stretching", "session", "warm-up", "flow"} else "note"
+        kind = kind if kind in {"movement", "stretching", "session", "warm-up", "flow", "muscle"} else "note"
 
         title = str(props.get("title") or path.stem)
         lines = text.split("\n")
@@ -606,11 +612,44 @@ def build_site(content: Path, out: Path):
 
     muscle_count: dict[str, int] = {}
     for n in notes:
+        if n.kind == "muscle":
+            continue
         for m in n.muscles:
             muscle_count[m] = muscle_count.get(m, 0) + 1
     muscles = sorted(muscle_count, key=lambda m: (-muscle_count[m], m))
     keys = set(muscles) | {e for n in notes for e in n.equipment} | {"_"}
     labels = {k: {l: label(k, l) for l in LANGUAGES} for k in sorted(keys)}
+
+    # ---- muscles: a page for every muscle word used in the notes, with the body map.
+    # A note with `type: muscle` and `muscle: <word>` adds a description and an
+    # illustration (a looping clip, a picture or a video) to that muscle's page.
+    import bodymap
+    muscle_notes: dict = {}
+    for n in notes:
+        if n.kind == "muscle":
+            key = str(n.props.get("muscle") or n.path.stem).strip().lower()
+            if key in muscle_notes:
+                warnings.append(f"{n.rel}: another note already describes the muscle {key}")
+            muscle_notes.setdefault(key, n)
+    muscle_pages = {m: slugify(m) for m in muscles}
+    for key in muscle_notes:
+        muscle_pages.setdefault(key, slugify(key))
+    region_links, region_titles = {}, {}
+    for region, words in bodymap.CLICK.items():
+        word = next((w for w in words if w in muscle_pages), None)
+        if word:
+            region_links[region] = f"muscles/{muscle_pages[word]}.html"
+            region_titles[region] = label(word)
+
+    def body_map(active=(), root="", size=""):
+        # a broad word ("legs") next to precise ones ("quads", "glutes"): show the precise ones
+        sets = {m: set(bodymap.regions_for(m)) for m in active if bodymap.regions_for(m)}
+        keep = [m for m, rs in sets.items()
+                if not any(o != m and sets[o] < rs for o in sets)]
+        regions = sorted({r for m in keep for r in sets[m]})
+        return bodymap.svg(regions, region_links, region_titles, root=root, size=size)
+
+    env.globals.update(muscle_pages=muscle_pages, body_map=body_map, regions_for=bodymap.regions_for)
 
     common = dict(site_title=SITE_TITLE, tagline=SITE_TAGLINE[LANGUAGES[0]], languages=LANGUAGES,
                   lang=LANGUAGES[0], site_url=SITE_URL, asset_version=asset_version, label=label,
@@ -620,7 +659,32 @@ def build_site(content: Path, out: Path):
     (out / "index.html").write_text(env.get_template("index.html").render(
         **common, root="", movements=movements, stretches=stretches, warmups=warmups, flows=flows, sessions=sessions, others=others, muscles=muscles,
         muscle_count=muscle_count, video_count=len({i.vid for n in notes for i in n.videos})), encoding="utf-8")
+    (out / "muscles").mkdir()
+    session_notes = [n for n in notes if n.kind == "session"]
+    for key, slug in muscle_pages.items():
+        groups = [("follow", "Follow-along workouts", [n for n in session_notes if key in n.muscles]),
+                  ("warmups", "Warm-up", [n for n in warmups if key in n.muscles]),
+                  ("movements", "Movements", [n for n in movements if key in n.muscles]),
+                  ("stretches", "Stretching", [n for n in stretches if key in n.muscles]),
+                  ("flows", "Flow", [n for n in flows if key in n.muscles]),
+                  ("notes", "Notes", [n for n in others if key in n.muscles])]
+        (out / "muscles" / f"{slug}.html").write_text(env.get_template("muscle.html").render(
+            **common, root="../", key=key, mnote=muscle_notes.get(key),
+            groups=[g for g in groups if g[2]], total=sum(len(g[2]) for g in groups)), encoding="utf-8")
+    muscle_list = sorted(muscle_pages, key=lambda m: (-muscle_count.get(m, 0), label(m)))
+    (out / "muscles" / "index.html").write_text(env.get_template("muscles.html").render(
+        **common, root="../", muscle_list=muscle_list, muscle_count=muscle_count), encoding="utf-8")
+
     for n in notes:
+        if n.kind == "muscle":        # its page is the muscle's page
+            key = str(n.props.get("muscle") or n.path.stem).strip().lower()
+            to = html.escape(f"../muscles/{muscle_pages[key]}.html")
+            for name in filter(None, (n.slug, n.alias)):
+                (out / "notes" / f"{name}.html").write_text(
+                    f'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={to}">'
+                    f'<link rel="canonical" href="{to}"></head><body><a href="{to}">{html.escape(n.title)}</a></body></html>\n',
+                    encoding="utf-8")
+            continue
         pool = {"stretching": stretches, "warm-up": warmups, "flow": flows}.get(n.kind, movements)
         related = [o for o in pool if o is not n and set(o.muscles) & set(n.muscles)
                    and o not in n.easier + n.harder][:4]

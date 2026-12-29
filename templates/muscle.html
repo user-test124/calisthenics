@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_parts.html" import sun_mark, lang_switch, card, video, item with context %}
+{% block title %}{{ label(key) }} · {{ site_title }}{% endblock %}
+{% block description %}{{ label(key) }}: {{ total }} movements, stretches and workouts.{% endblock %}
+{% block body_class %}muscle-page{% endblock %}
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ root }}">{{ sun_mark() }}{{ site_title }}</a>
+    {{ lang_switch() }}
+  </div>
+</header>
+{% endblock %}
+
+{% block main %}
+<article class="wrap muscle">
+  <p class="crumbs"><a href="index.html" data-i18n="muscles_title">Muscles</a></p>
+  <div class="muscle-head">
+    <div class="muscle-text">
+      <h1 class="note-title" data-label="{{ key }}">{{ label(key) }}</h1>
+      <p class="note-meta" data-i18n="m_count" data-n="{{ total }}">{{ total }} entries</p>
+
+      {% if mnote %}
+      {% set ill_clip = mnote.clips[0] if mnote.clips else none %}
+      {% set ill_img = mnote.images[0] if (not ill_clip and mnote.images) else none %}
+      {% set ill_vid = mnote.videos[0] if (not ill_clip and not ill_img and mnote.videos) else none %}
+      {% if ill_clip %}
+      <figure class="illustration"><video src="{{ root }}{{ ill_clip.url }}" autoplay muted loop playsinline preload="metadata"></video></figure>
+      {% elif ill_img %}
+      <figure class="illustration"><img src="{{ root }}{{ ill_img.url }}" alt="{{ label(key) }}"></figure>
+      {% elif ill_vid %}
+      <div class="illustration">{{ video(ill_vid, root, big=true) }}</div>
+      {% endif %}
+      {% for s in mnote.sections %}
+        {% if s.title %}<h2 class="block-title">{{ s.title }}</h2>{% endif %}
+        {% for g in s.groups %}
+          {% for t in g.items if t.kind == "text" %}{% if t.para %}<p class="lede">{{ t.html|resolve(root)|safe }}</p>{% else %}<ul class="tips"><li>{{ t.html|resolve(root)|safe }}</li></ul>{% endif %}{% endfor %}
+          {% set others_ = g.items|selectattr("kind", "in", ["link"])|list %}
+          {% if others_ %}<div class="videos">{% for i in others_ %}{{ item(i, root) }}{% endfor %}</div>{% endif %}
+        {% endfor %}
+      {% endfor %}
+      {% endif %}
+    </div>
+    <div class="muscle-map">{{ body_map([key], root)|safe }}
+      <p class="map-hint" data-i18n="m_map_hint">Click another muscle on the body to see what works it.</p>
+    </div>
+  </div>
+
+  {% for key_, text, items in groups %}
+  <section class="block">
+    <h2 class="section-title"><span data-i18n="{{ key_ }}">{{ text }}</span> <span class="count">{{ items|length }}</span></h2>
+    <div class="grid">{% for n in items %}{{ card(n, root) }}{% endfor %}</div>
+  </section>
+  {% else %}
+  <p class="empty" data-i18n="nothing_yet">Nothing written here yet.</p>
+  {% endfor %}
+</article>
+{% endblock %}

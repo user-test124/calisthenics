@@ -16,7 +16,8 @@
 
 {% macro tags(keys, cls="tag", root=None) -%}
 {% for k in keys %}
-  {%- if root is not none %}<a class="{{ cls }}" href="{{ root }}?muscle={{ k|urlencode }}#filters" data-label="{{ k }}">{{ label(k) }}</a>
+  {%- if root is not none and k in muscle_pages %}<a class="{{ cls }}" href="{{ root }}muscles/{{ muscle_pages[k] }}.html" data-label="{{ k }}">{{ label(k) }}</a>
+  {%- elif root is not none %}<a class="{{ cls }}" href="{{ root }}?muscle={{ k|urlencode }}#filters" data-label="{{ k }}">{{ label(k) }}</a>
   {%- else %}<span class="{{ cls }}" data-label="{{ k }}">{{ label(k) }}</span>{% endif %}
 {%- endfor %}
 {%- endmacro %}
