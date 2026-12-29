@@ -23,6 +23,16 @@
 {%- endfor %}
 {%- endmacro %}
 
+{# muscle or joint chips that light their part of the body map on hover #}
+{% macro chips(keys, root, joints=false) -%}
+{% for k in keys %}
+  {%- if joints %}{% set href = root ~ "joints/" ~ joint_pages[k] ~ ".html" if k in joint_pages else none %}{% set dataset = 'data-joints="' ~ (k|lower|joint_of or "") ~ '"' %}
+  {%- else %}{% set href = root ~ "muscles/" ~ muscle_pages[k] ~ ".html" if k in muscle_pages else root ~ "?muscle=" ~ (k|urlencode) ~ "#filters" %}{% set dataset = 'data-regions="' ~ regions_for(k|lower)|join(" ") ~ '"' %}{% endif %}
+  {%- if href %}<a class="mchip" href="{{ href }}" data-label="{{ k }}" {{ dataset|safe }}><i></i>{{ label(k) }}</a>
+  {%- else %}<span class="mchip" data-label="{{ k }}" {{ dataset|safe }}><i></i>{{ label(k) }}</span>{% endif %}
+{%- endfor %}
+{%- endmacro %}
+
 {% macro video(i, root, show_note=false, big=false) -%}
 <figure class="video{% if big %} video-big{% endif %}" data-vid="{{ i.vid }}" data-start="{{ i.start }}" data-search="{{ i.search }}" data-muscles="{{ i.muscles }}"{% if i.minutes %} data-min="{{ i.minutes }}"{% endif %}>
   <button type="button" class="video-play" aria-label="Play {{ i.title or i.channel or 'video' }}" data-i18n-attr="aria-label:play" data-x="{{ i.title or i.channel }}">

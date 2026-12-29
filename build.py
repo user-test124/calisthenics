@@ -690,6 +690,7 @@ def build_site(content: Path, out: Path):
         return bodymap.svg(regions, region_links, region_titles, root=root, size=size)
 
     env.filters["joint_of"] = bodymap.joint_of
+    env.filters["regions_for"] = bodymap.regions_for
     env.globals.update(muscle_pages=muscle_pages, joint_pages=joint_pages, body_map=body_map,
                        regions_for=bodymap.regions_for, joint_of=bodymap.joint_of)
     keys |= set(joint_pages)

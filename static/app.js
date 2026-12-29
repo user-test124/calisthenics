@@ -240,4 +240,15 @@
 
   apply();
   updateOutline();
+
+  // move pages: a muscle or joint chip lights its part of the body map
+  document.querySelectorAll(".mchip[data-regions], .mchip[data-joints]").forEach(function (c) {
+    var sel = c.dataset.joints
+      ? ['.anatomy-map [data-joint="' + c.dataset.joints + '"]']
+      : (c.dataset.regions || "").split(" ").filter(Boolean).map(function (r) { return '.anatomy-map [data-region="' + r + '"]'; });
+    if (!sel.length) return;
+    var on = function (v) { document.querySelectorAll(sel.join(",")).forEach(function (p) { p.classList.toggle("hl", v); }); };
+    ["mouseenter", "focus"].forEach(function (e) { c.addEventListener(e, function () { on(true); }); });
+    ["mouseleave", "blur"].forEach(function (e) { c.addEventListener(e, function () { on(false); }); });
+  });
 })();
