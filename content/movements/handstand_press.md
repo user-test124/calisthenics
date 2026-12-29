@@ -14,9 +14,5 @@ harder:
 - Exercise examples - https://www.youtube.com/watch?v=6X0J51uHxrI&t=353s&ab_channel=GinaScarangella
 - Tips - https://www.youtube.com/watch?v=w6yPVs289z4&ab_channel=SondreBerg
 
-## Follow-along
-- [[moveblocks_press_handstand_conditioning_15_min|Moveblocks - Press Handstand Conditioning 15 min]]
-- [[moveblocks_press_handstand_mobility_15_min|Moveblocks - Press Handstand Mobility 15 min]]
-
 ## Key points
 - 

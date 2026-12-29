@@ -13,4 +13,4 @@ harder: "[[pistol_squat|Pistol Squat]]"
 - How to squat properly - https://www.youtube.com/watch?v=F1oplii_WkM&ab_channel=MattOgus
 
 ## Key points
-- flat shoes
+- use flat shoes for a fuller movement.

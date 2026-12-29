@@ -2,9 +2,12 @@
 id: 261209222017
 type: session
 duration:
-muscles: [core, abs]
+muscles:
+  - core
+  - abs
 level:
 equipment: []
+focus: "[[l_sit|L-Sit]]"
 ---
 # Saturno Movement - L-Sit Training
 

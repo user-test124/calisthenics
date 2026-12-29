@@ -1,10 +1,15 @@
 ---
 id: 261209221949
 type: movement
-muscles: [core, abs]
+muscles:
+  - core
+  - abs
 level:
-equipment: [none]
-easier: "[[wall_v_sit|Wall V-Sit]]"
+equipment:
+  - none
+easier:
+  - "[[wall_v_sit|Wall V-Sit]]"
+  - "[[l_sit|L-Sit]]"
 harder:
 ---
 # V-Sit
@@ -12,9 +17,6 @@ harder:
 ## Videos
 - 
 
-## Follow-along
-- [[saturno_movement_v_sit_training|Saturno Movement - V-Sit Training]]
-- [[saturno_movement_l_sit_training|Saturno Movement - L-Sit Training]]
 
 ## Key points
 - 
