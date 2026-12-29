@@ -2,7 +2,7 @@
 id: 261216220153
 type: flow
 duration: 30
-muscles: [full-body, mobility]
+muscles: [full-body]
 level: 
 equipment: []
 ---

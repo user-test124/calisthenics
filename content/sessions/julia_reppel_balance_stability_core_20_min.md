@@ -2,7 +2,7 @@
 id: 261209222008
 type: session
 duration: 20
-muscles: [core, mobility]
+muscles: [core]
 level:
 equipment: []
 ---

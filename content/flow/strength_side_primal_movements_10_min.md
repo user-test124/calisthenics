@@ -2,7 +2,7 @@
 id: 261216220154
 type: flow
 duration: 10
-muscles: [back, mobility]
+muscles: [back]
 level: 
 equipment: []
 ---
