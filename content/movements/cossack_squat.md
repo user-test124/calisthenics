@@ -1,7 +1,7 @@
 ---
 id: 261209221932
 type: movement
-muscles: [legs, quads, mobility]
+muscles: [legs, quads]
 level: 3
 equipment: [none]
 easier:

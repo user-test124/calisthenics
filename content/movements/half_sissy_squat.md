@@ -1,9 +1,12 @@
 ---
 id: 261209221935
 type: movement
-muscles: [legs, quads]
-level: 3
-equipment: [none]
+muscles:
+  - legs
+  - quads
+level: 2
+equipment:
+  - none
 easier:
 harder: "[[sissy_squat|Sissy Squat]]"
 ---
