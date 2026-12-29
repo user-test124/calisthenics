@@ -11,8 +11,8 @@ Two kinds of notes (see the templates in the vault), told apart by `type:`:
   harder: "[[Dragon Flag]]"      level: 2
                                  equipment: [none]
 
-`type: stretching` takes the same properties and body as a movement and gets
-its own section on the home page.
+`type: stretching` and `type: mobility` take the same properties and body as a
+movement and each get their own section on the home page.
 
 A movement's body holds a short description, a `## Videos` list and
 `## Key points`. A session's body is free text about the workout.
@@ -82,11 +82,19 @@ LABELS: dict[str, dict[str, str]] = {
     "wall":       {"en": "Wall",       "fr": "Mur",          "it": "Muro", "de": "Wand"},
     "towel":      {"en": "Towel",      "fr": "Serviette",    "it": "Asciugamano", "de": "Handtuch"},
     "band":       {"en": "Band",       "fr": "Élastique",    "it": "Elastico", "de": "Fitnessband"},
+    "elastic band": {"en": "Elastic band", "fr": "Élastique", "it": "Elastico", "de": "Fitnessband"},
     "barbell":    {"en": "Barbell",    "fr": "Barre de musculation", "it": "Bilanciere", "de": "Langhantel"},
     "door":       {"en": "Door frame", "fr": "Cadre de porte", "it": "Telaio della porta", "de": "Türrahmen"},
     "deltoid":    {"en": "Deltoids",   "fr": "Deltoïdes",    "it": "Deltoidi",     "de": "Deltamuskel"},
     "trapezoid":  {"en": "Trapezius",  "fr": "Trapèzes",     "it": "Trapezio",     "de": "Trapezmuskel"},
     "trapezius":  {"en": "Trapezius",  "fr": "Trapèzes",     "it": "Trapezio",     "de": "Trapezmuskel"},
+    "ankle":      {"en": "Ankle",      "fr": "Cheville",     "it": "Caviglia",     "de": "Sprunggelenk"},
+    "knee":       {"en": "Knee",       "fr": "Genou",        "it": "Ginocchio",    "de": "Knie"},
+    "hip":        {"en": "Hip",        "fr": "Hanche",       "it": "Anca",         "de": "Hüfte"},
+    "spine":      {"en": "Spine",      "fr": "Colonne",      "it": "Colonna",      "de": "Wirbelsäule"},
+    "shoulder":   {"en": "Shoulder",   "fr": "Épaule",       "it": "Spalla",       "de": "Schulter"},
+    "elbow":      {"en": "Elbow",      "fr": "Coude",        "it": "Gomito",       "de": "Ellbogen"},
+    "wrist":      {"en": "Wrist",      "fr": "Poignet",      "it": "Polso",        "de": "Handgelenk"},
     "wrists":     {"en": "Wrists",     "fr": "Poignets",     "it": "Polsi",        "de": "Handgelenke"},
     "foam-roller": {"en": "Foam roller", "fr": "Rouleau de massage", "it": "Rullo", "de": "Faszienrolle"},
     "_":          {"en": "General",    "fr": "Général",      "it": "Generale", "de": "Allgemein"},
@@ -271,7 +279,7 @@ def build_site(content: Path, out: Path):
         path: Path
         rel: str
         title: str
-        kind: str                         # movement | stretching | session | note
+        kind: str                         # movement | mobility | stretching | session | warm-up | flow | muscle | note
         props: dict
         slug: str = ""
         sections: list = field(default_factory=list)
@@ -290,6 +298,10 @@ def build_site(content: Path, out: Path):
         @property
         def equipment(self) -> list[str]:
             return as_list(self.props.get("equipment"))
+
+        @property
+        def joints(self) -> list[str]:
+            return as_list(self.props.get("joints"))
 
         @property
         def level(self) -> int | None:
@@ -413,7 +425,7 @@ def build_site(content: Path, out: Path):
             text = text[m.end():]
         props = {str(k).lower(): v for k, v in props.items()}
         kind = str(props.get("type") or "").strip().lower()
-        kind = kind if kind in {"movement", "stretching", "session", "warm-up", "flow", "muscle"} else "note"
+        kind = kind if kind in {"movement", "mobility", "stretching", "session", "warm-up", "flow", "muscle"} else "note"
 
         title = str(props.get("title") or path.stem)
         lines = text.split("\n")
@@ -601,6 +613,7 @@ def build_site(content: Path, out: Path):
     by_level = lambda n: (n.level or 9, fold(n.title))
     movements = sorted([n for n in notes if n.kind == "movement"], key=by_level)
     stretches = sorted([n for n in notes if n.kind == "stretching"], key=by_level)
+    mobility = sorted([n for n in notes if n.kind == "mobility"], key=by_level)
     by_length = lambda n: (n.main is None, (n.main.minutes if n.main else None) is None,
                            (n.main.minutes if n.main else 0) or 0, fold(n.title))
     warmups = sorted([n for n in notes if n.kind == "warm-up"], key=by_length)
@@ -641,7 +654,24 @@ def build_site(content: Path, out: Path):
             region_links[region] = f"muscles/{muscle_pages[word]}.html"
             region_titles[region] = label(word)
 
-    def body_map(active=(), root="", size=""):
+    # joints: a page for every joint word the notes use in `joints:` (mobility notes)
+    joint_count: dict[str, int] = {}
+    for n in notes:
+        for j in n.joints:
+            joint_count[j] = joint_count.get(j, 0) + 1
+    joint_pages = {j: slugify(j) for j in joint_count}
+    joint_links, joint_titles = {}, {}
+    for j in joint_pages:
+        dot = bodymap.joint_of(j)
+        if dot and dot not in joint_links:
+            joint_links[dot] = f"joints/{joint_pages[j]}.html"
+            joint_titles[dot] = label(j)
+
+    def body_map(active=(), root="", size="", joints=None):
+        if joints is not None:     # a joint view: muscles quiet, joints as dots
+            dots = sorted({bodymap.joint_of(j) for j in joints} - {None})
+            return bodymap.svg([], region_links, region_titles, root=root, size=size,
+                               joints=dots, joint_links=joint_links, joint_titles=joint_titles)
         # a broad word ("legs") next to precise ones ("quads", "glutes"): show the precise ones
         sets = {m: set(bodymap.regions_for(m)) for m in active if bodymap.regions_for(m)}
         keep = [m for m, rs in sets.items()
@@ -649,7 +679,11 @@ def build_site(content: Path, out: Path):
         regions = sorted({r for m in keep for r in sets[m]})
         return bodymap.svg(regions, region_links, region_titles, root=root, size=size)
 
-    env.globals.update(muscle_pages=muscle_pages, body_map=body_map, regions_for=bodymap.regions_for)
+    env.filters["joint_of"] = bodymap.joint_of
+    env.globals.update(muscle_pages=muscle_pages, joint_pages=joint_pages, body_map=body_map,
+                       regions_for=bodymap.regions_for, joint_of=bodymap.joint_of)
+    keys |= set(joint_pages)
+    labels = {k: {l: label(k, l) for l in LANGUAGES} for k in sorted(keys)}
 
     common = dict(site_title=SITE_TITLE, tagline=SITE_TAGLINE[LANGUAGES[0]], languages=LANGUAGES,
                   lang=LANGUAGES[0], site_url=SITE_URL, asset_version=asset_version, label=label,
@@ -657,7 +691,7 @@ def build_site(content: Path, out: Path):
                                        ensure_ascii=False).replace("</", "<\\/"))
 
     (out / "index.html").write_text(env.get_template("index.html").render(
-        **common, root="", movements=movements, stretches=stretches, warmups=warmups, flows=flows, sessions=sessions, others=others, muscles=muscles,
+        **common, root="", movements=movements, mobility=mobility, stretches=stretches, warmups=warmups, flows=flows, sessions=sessions, others=others, muscles=muscles,
         muscle_count=muscle_count, video_count=len({i.vid for n in notes for i in n.videos})), encoding="utf-8")
     (out / "muscles").mkdir()
     session_notes = [n for n in notes if n.kind == "session"]
@@ -665,15 +699,28 @@ def build_site(content: Path, out: Path):
         groups = [("follow", "Follow-along workouts", [n for n in session_notes if key in n.muscles]),
                   ("warmups", "Warm-up", [n for n in warmups if key in n.muscles]),
                   ("movements", "Movements", [n for n in movements if key in n.muscles]),
+                  ("mob_title", "Mobility", [n for n in mobility if key in n.muscles]),
                   ("stretches", "Stretching", [n for n in stretches if key in n.muscles]),
                   ("flows", "Flow", [n for n in flows if key in n.muscles]),
                   ("notes", "Notes", [n for n in others if key in n.muscles])]
         (out / "muscles" / f"{slug}.html").write_text(env.get_template("muscle.html").render(
-            **common, root="../", key=key, mnote=muscle_notes.get(key),
+            **common, root="../", key=key, mnote=muscle_notes.get(key), map_html=body_map([key], "../"),
+            groups=[g for g in groups if g[2]], total=sum(len(g[2]) for g in groups)), encoding="utf-8")
+    (out / "joints").mkdir()
+    for key, slug in joint_pages.items():
+        groups = [(k_, t_, [n for n in pool_ if key in n.joints]) for k_, t_, pool_ in (
+            ("mob_title", "Mobility", mobility), ("warmups", "Warm-up", warmups), ("movements", "Movements", movements),
+            ("stretches", "Stretching", stretches), ("follow", "Follow-along workouts", session_notes),
+            ("flows", "Flow", flows), ("notes", "Notes", others))]
+        (out / "joints" / f"{slug}.html").write_text(env.get_template("muscle.html").render(
+            **common, root="../", key=key, mnote=None, is_joint=True, map_html=body_map((), "../", joints=[key]),
             groups=[g for g in groups if g[2]], total=sum(len(g[2]) for g in groups)), encoding="utf-8")
     muscle_list = sorted(muscle_pages, key=lambda m: (-muscle_count.get(m, 0), label(m)))
+    joint_list = sorted(joint_pages, key=lambda j: (-joint_count[j], label(j)))
     (out / "muscles" / "index.html").write_text(env.get_template("muscles.html").render(
-        **common, root="../", muscle_list=muscle_list, muscle_count=muscle_count), encoding="utf-8")
+        **common, root="../", muscle_list=muscle_list, muscle_count=muscle_count,
+        joint_list=joint_list, joint_count=joint_count, map_html=body_map((), "../", "index", joints=[])),
+        encoding="utf-8")
 
     for n in notes:
         if n.kind == "muscle":        # its page is the muscle's page
@@ -685,7 +732,7 @@ def build_site(content: Path, out: Path):
                     f'<link rel="canonical" href="{to}"></head><body><a href="{to}">{html.escape(n.title)}</a></body></html>\n',
                     encoding="utf-8")
             continue
-        pool = {"stretching": stretches, "warm-up": warmups, "flow": flows}.get(n.kind, movements)
+        pool = {"stretching": stretches, "mobility": mobility, "warm-up": warmups, "flow": flows}.get(n.kind, movements)
         related = [o for o in pool if o is not n and set(o.muscles) & set(n.muscles)
                    and o not in n.easier + n.harder][:4]
         if n.alias:
@@ -699,10 +746,10 @@ def build_site(content: Path, out: Path):
         (out / "notes" / f"{n.slug}.html").write_text(env.get_template("note.html").render(
             **common, root="../", note=n, related=related), encoding="utf-8")
     # ---- workout builder: every movement, stretch, warm-up, flow and session, as data for the page
-    default_minutes = {"movement": 2, "stretching": 2}
+    default_minutes = {"movement": 2, "mobility": 2, "stretching": 2}
     library = []
     for kind, group in (("warm-up", warmups), ("session", [n for n in notes if n.kind == "session"]),
-                        ("movement", movements), ("stretching", stretches), ("flow", flows)):
+                        ("movement", movements), ("mobility", mobility), ("stretching", stretches), ("flow", flows)):
         for n in sorted(group, key=lambda n: fold(n.title)):
             vids, imgs = n.videos, n.images
             thumb = vids[0].thumb if vids else (imgs[0].url if imgs else "")
@@ -713,7 +760,7 @@ def build_site(content: Path, out: Path):
                             "mu": n.muscles, "by": n.main.channel if n.main else ""})
     (out / "builder.html").write_text(env.get_template("builder.html").render(
         **common, root="", library=json.dumps(library, ensure_ascii=False).replace("</", "<\\/"),
-        kinds=[k for k in ("warm-up", "session", "movement", "stretching", "flow") if any(i["k"] == k for i in library)]),
+        kinds=[k for k in ("warm-up", "session", "movement", "mobility", "stretching", "flow") if any(i["k"] == k for i in library)]),
         encoding="utf-8")
 
     (out / "404.html").write_text(env.get_template("404.html").render(
@@ -723,7 +770,7 @@ def build_site(content: Path, out: Path):
         shutil.copy2(src, out / dst)
     (out / ".nojekyll").write_text("")
 
-    print(f"Built {len(movements)} movements, {len(stretches)} stretches, {len(warmups)} warm-ups, {len(flows)} flows, {len(sessions)} sessions, {len(others)} other notes, "
+    print(f"Built {len(movements)} movements, {len(mobility)} mobility, {len(stretches)} stretches, {len(warmups)} warm-ups, {len(flows)} flows, {len(sessions)} sessions, {len(others)} other notes, "
           f"{len(media)} media files -> {out}")
     if held:
         print(f"  {held} notes marked publish: false or draft: true were left out")

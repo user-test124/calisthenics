@@ -42,6 +42,29 @@ BACK = {
 CENTRAL = {"abs", "lower_back"}
 SYMMETRIC_ALREADY = {("back", "traps")}
 
+# ---- joints, as dots: name -> [(view, x, y)] on a 200-wide figure (both sides listed)
+JOINTS = {
+    "neck": [("front", 100, 57), ("back", 100, 57)],
+    "shoulder": [("front", 62, 74), ("front", 138, 74), ("back", 62, 74), ("back", 138, 74)],
+    "elbow": [("front", 47, 150), ("front", 153, 150), ("back", 47, 150), ("back", 153, 150)],
+    "wrist": [("front", 34, 206), ("front", 166, 206), ("back", 34, 206), ("back", 166, 206)],
+    "spine": [("back", 100, 96), ("back", 100, 122), ("back", 100, 148), ("back", 100, 172)],
+    "hip": [("front", 77, 196), ("front", 123, 196), ("back", 77, 196), ("back", 123, 196)],
+    "knee": [("front", 82, 296), ("front", 118, 296), ("back", 82, 296), ("back", 118, 296)],
+    "ankle": [("front", 85, 386), ("front", 115, 386), ("back", 85, 386), ("back", 115, 386)],
+}
+JOINT_WORDS = {   # words the notes may use -> joint
+    "neck": "neck", "cervical": "neck", "shoulder": "shoulder", "shoulders": "shoulder",
+    "elbow": "elbow", "elbows": "elbow", "wrist": "wrist", "wrists": "wrist",
+    "spine": "spine", "back": "spine", "thoracic": "spine", "thoracic spine": "spine", "lumbar": "spine",
+    "hip": "hip", "hips": "hip", "knee": "knee", "knees": "knee", "ankle": "ankle", "ankles": "ankle",
+}
+
+
+def joint_of(word: str) -> str | None:
+    return JOINT_WORDS.get((word or "").lower())
+
+
 # ---- which regions a muscle word in the notes covers
 REGIONS_OF = {
     "chest": ["chest"], "pecs": ["chest"],
@@ -100,9 +123,12 @@ def _outline(dx):
     return _d(right + left, dx, smooth=False)
 
 
-def svg(active=(), links=None, titles=None, label_front="Front", label_back="Back", size="", root=""):
-    """Front and back views side by side. `links`: region -> href; `titles`: region -> name."""
+def svg(active=(), links=None, titles=None, label_front="Front", label_back="Back", size="", root="",
+        joints=None, joint_links=None, joint_titles=None):
+    """Front and back views side by side. `links`: region -> href; `titles`: region -> name.
+    `joints`: None hides the joint dots; otherwise the joints to highlight (dots link via `joint_links`)."""
     active, links, titles = set(active), links or {}, titles or {}
+    joint_links, joint_titles = joint_links or {}, joint_titles or {}
     out = [f'<svg class="bodymap{(" " + size) if size else ""}" viewBox="0 0 440 455" role="img" '
            f'xmlns="http://www.w3.org/2000/svg" aria-label="{escape(label_front)} / {escape(label_back)}">']
     for view, regions, dx, label in (("front", FRONT, 0, label_front), ("back", BACK, 240, label_back)):
@@ -120,6 +146,17 @@ def svg(active=(), links=None, titles=None, label_front="Front", label_back="Bac
         if view == "front":   # a few lines to read the drawing: six-pack, knees
             out.append(f'<path class="bm-line" d="M{100+dx},114 L{100+dx},178 M{92+dx},134 L{108+dx},134 '
                        f'M{91+dx},155 L{109+dx},155"/>')
+        if joints is not None:
+            for name, spots in JOINTS.items():
+                dots = "".join(f'<circle cx="{x + dx}" cy="{y}" r="{7 if name != "spine" else 6}"/>'
+                               for v, x, y in spots if v == view)
+                if not dots:
+                    continue
+                cls = "bm-j" + (" on" if name in joints else "")
+                title = f"<title>{escape(joint_titles[name])}</title>" if name in joint_titles else ""
+                g = f'<g class="{cls}" data-joint="{name}">{title}{dots}</g>'
+                href = joint_links.get(name)
+                out.append(f'<a href="{escape(root + href)}">{g}</a>' if href else g)
         key = "bm_front" if view == "front" else "bm_back"
         out.append(f'<text class="bm-label" x="{100 + dx}" y="448" text-anchor="middle" data-i18n="{key}">{escape(label)}</text>')
         out.append('</g>')

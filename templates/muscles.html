@@ -22,8 +22,16 @@
         <li><a href="{{ muscle_pages[m] }}.html"{% if regions_for(m) %} data-regions="{{ regions_for(m)|join(' ') }}"{% endif %}><span data-label="{{ m }}">{{ label(m) }}</span> <span class="count">{{ muscle_count.get(m, 0) }}</span></a></li>
         {%- endfor %}
       </ul>
+      {% if joint_list %}
+      <h2 class="section-title" data-i18n="joints_title">Joints</h2>
+      <ul class="muscle-list">
+        {%- for j in joint_list %}
+        <li><a href="../joints/{{ joint_pages[j] }}.html"{% if joint_of(j) %} data-joint="{{ joint_of(j) }}"{% endif %}><span data-label="{{ j }}">{{ label(j) }}</span> <span class="count">{{ joint_count[j] }}</span></a></li>
+        {%- endfor %}
+      </ul>
+      {% endif %}
     </div>
-    <div class="muscle-map">{{ body_map([], root, "index")|safe }}</div>
+    <div class="muscle-map">{{ map_html|safe }}</div>
   </div>
 </div>
 <script>
@@ -39,6 +47,12 @@
     a.addEventListener("mouseleave", function () { mark(false); });
     a.addEventListener("focus", function () { mark(true); });
     a.addEventListener("blur", function () { mark(false); });
+  });
+  document.querySelectorAll(".muscle-list a[data-joint]").forEach(function (a) {
+    var dots = document.querySelectorAll('.bodymap [data-joint="' + a.dataset.joint + '"]');
+    var mark = function (on) { dots.forEach(function (d) { d.classList.toggle("on", on); }); };
+    ["mouseenter", "focus"].forEach(function (ev) { a.addEventListener(ev, function () { mark(true); }); });
+    ["mouseleave", "blur"].forEach(function (ev) { a.addEventListener(ev, function () { mark(false); }); });
   });
 </script>
 {% endblock %}

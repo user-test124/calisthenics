@@ -24,7 +24,7 @@
   var insp = $("#inspector"), lib = $("#lib"), q = $("#lib-q");
   var T = function (k, n, x) { return window.mbT ? window.mbT(k, n, x) : k; };
   var fold = function (s) { return (s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
-  var KIND_KEY = { "rest": "b_rest", "warm-up": "warmup", "session": "session", "movement": "movement", "stretching": "stretch", "flow": "flow" };
+  var KIND_KEY = { "rest": "b_rest", "warm-up": "warmup", "session": "session", "movement": "movement", "mobility": "mob_title", "stretching": "stretch", "flow": "flow" };
 
   function thumbSrc(it) { return it.th || ""; }
   function title(it) { return it.k === "rest" ? T("b_rest") : it.t; }

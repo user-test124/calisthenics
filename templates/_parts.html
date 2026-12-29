@@ -14,9 +14,10 @@
 <span class="pips" title="Level {{ level }}" data-i18n-attr="title:level" data-n="{{ level }}">{% for k in range(1, max + 1) %}<i class="pip{% if k <= level %} on l{{ [level, 3]|min }}{% endif %}"></i>{% endfor %}</span>
 {%- endmacro %}
 
-{% macro tags(keys, cls="tag", root=None) -%}
+{% macro tags(keys, cls="tag", root=None, joints=false) -%}
 {% for k in keys %}
-  {%- if root is not none and k in muscle_pages %}<a class="{{ cls }}" href="{{ root }}muscles/{{ muscle_pages[k] }}.html" data-label="{{ k }}">{{ label(k) }}</a>
+  {%- if root is not none and joints and k in joint_pages %}<a class="{{ cls }}" href="{{ root }}joints/{{ joint_pages[k] }}.html" data-label="{{ k }}">{{ label(k) }}</a>
+  {%- elif root is not none and not joints and k in muscle_pages %}<a class="{{ cls }}" href="{{ root }}muscles/{{ muscle_pages[k] }}.html" data-label="{{ k }}">{{ label(k) }}</a>
   {%- elif root is not none %}<a class="{{ cls }}" href="{{ root }}?muscle={{ k|urlencode }}#filters" data-label="{{ k }}">{{ label(k) }}</a>
   {%- else %}<span class="{{ cls }}" data-label="{{ k }}">{{ label(k) }}</span>{% endif %}
 {%- endfor %}
@@ -61,14 +62,14 @@
   {%- if not vids and n.images %}
   <span class="card-thumbs n1 photo" aria-hidden="true"><img src="{{ root }}{{ n.images[0].url }}" alt="" loading="lazy"></span>
   {%- else %}
-  <span class="card-thumbs n{{ [vids|length, 1 if n.kind in ('movement', 'stretching', 'warm-up', 'flow') else 4]|min }}" aria-hidden="true">
-    {%- for v in vids[:(1 if n.kind in ('movement', 'stretching', 'warm-up', 'flow') else 4)] %}<img src="{{ v.thumb }}" alt="" loading="lazy">{% else %}<span class="card-blank">{{ n.title[:1] }}</span>{% endfor -%}
+  <span class="card-thumbs n{{ [vids|length, 1 if n.kind in ('movement', 'mobility', 'stretching', 'warm-up', 'flow') else 4]|min }}" aria-hidden="true">
+    {%- for v in vids[:(1 if n.kind in ('movement', 'mobility', 'stretching', 'warm-up', 'flow') else 4)] %}<img src="{{ v.thumb }}" alt="" loading="lazy">{% else %}<span class="card-blank">{{ n.title[:1] }}</span>{% endfor -%}
   </span>
   {%- endif %}
   <span class="card-title">{{ n.title }}</span>
   <span class="card-meta">
     {%- if n.levels %}<span class="pips-row">{% for l in n.levels %}{{ pips(l) }}{% endfor %}</span>{% endif -%}
-    {%- if n.kind in ("movement", "stretching") %}{% if n.equipment %}<span>{% for e in n.equipment %}<span data-label="{{ e }}">{{ label(e) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {%- if n.kind in ("movement", "mobility", "stretching") %}{% if n.equipment %}<span>{% for e in n.equipment %}<span data-label="{{ e }}">{{ label(e) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
     {%- elif n.kind in ("warm-up", "flow") %}{% if n.main and n.main.minutes %}<span>{{ n.main.minutes }} min</span>{% endif %}{% if n.main and n.main.channel %}<span>{{ n.main.channel }}</span>{% endif %}
     {%- elif vids %}<span data-i18n="videos" data-n="{{ vids|length }}">{{ vids|length }} videos</span>{% endif -%}
   </span>

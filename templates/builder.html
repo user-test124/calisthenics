@@ -57,7 +57,7 @@
     </div>
     <div class="chips lib-kinds" role="group" aria-label="Type">
       <button class="chip" data-kind="" aria-pressed="true" data-i18n="all">All</button>
-      {%- set kind_keys = {"warm-up": ("warmups", "Warm-up"), "session": ("follow", "Follow-along workouts"), "movement": ("movements", "Movements"), "stretching": ("stretches", "Stretching"), "flow": ("flows", "Flow")} %}
+      {%- set kind_keys = {"warm-up": ("warmups", "Warm-up"), "session": ("follow", "Follow-along workouts"), "movement": ("movements", "Movements"), "mobility": ("mob_title", "Mobility"), "stretching": ("stretches", "Stretching"), "flow": ("flows", "Flow")} %}
       {%- for k in kinds %}
       <button class="chip kind-{{ k }}" data-kind="{{ k }}" aria-pressed="false"><i class="kind-dot" aria-hidden="true"></i><span data-i18n="{{ kind_keys[k][0] }}">{{ kind_keys[k][1] }}</span></button>
       {%- endfor %}

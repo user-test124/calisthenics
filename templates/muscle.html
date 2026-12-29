@@ -41,8 +41,9 @@
       {% endfor %}
       {% endif %}
     </div>
-    <div class="muscle-map">{{ body_map([key], root)|safe }}
-      <p class="map-hint" data-i18n="m_map_hint">Click another muscle on the body to see what works it.</p>
+    <div class="muscle-map">{{ map_html|safe }}
+      {% if is_joint %}<p class="map-hint" data-i18n="j_map_hint">Click another joint on the body to see what mobilises it.</p>
+      {% else %}<p class="map-hint" data-i18n="m_map_hint">Click another muscle on the body to see what works it.</p>{% endif %}
     </div>
   </div>
 

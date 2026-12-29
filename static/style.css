@@ -353,6 +353,7 @@ a.video-title:hover { color: var(--band-deep); text-decoration: underline; }
 .kind-warm-up { --kind: #E9A21F; }
 .kind-session { --kind: #E8582A; }
 .kind-movement { --kind: #8C5A3C; }
+.kind-mobility { --kind: #2F8A9A; }
 .kind-stretching { --kind: #4F9270; }
 .kind-flow { --kind: #7564B0; }
 .kind-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--kind, var(--ink-soft)); }
@@ -505,4 +506,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
   .muscle-head { grid-template-columns: 1fr; }
   .muscle-map { position: static; max-width: 26rem; }
   .note-map { float: none; width: 100%; max-width: 20rem; margin: 1rem 0; }
+}
+
+/* joints on the body map */
+.bm-j circle { fill: #FFF6EC; stroke: #B89F88; stroke-width: 1.6; }
+.bodymap a .bm-j { cursor: pointer; }
+.bodymap a:hover .bm-j circle, .bodymap a:focus .bm-j circle { fill: #F4A36F; stroke: #B23F17; }
+.bm-j.on circle { fill: #2F8A9A; stroke: #1D5F6B; }
+@media (prefers-reduced-motion: no-preference) {
+  .muscle-map .bm-j.on circle, .note-map .bm-j.on circle { animation: bm-pulse 2.4s ease-in-out infinite; }
 }
